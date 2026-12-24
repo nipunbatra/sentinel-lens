@@ -14,6 +14,7 @@ import {
   Flag,
   MapPin,
   Columns,
+  GridFour,
   CircleHalf,
   Subtract,
   DownloadSimple,
@@ -23,7 +24,7 @@ import {
   X,
   Crosshair,
 } from '@phosphor-icons/react'
-import { usePrediction, useScene } from './useScene'
+import { usePredictions, useScene } from './useScene'
 import { itemUrl, hasReference, referenceDate } from './imagery'
 import Viewer, { raster } from './Viewer'
 import { W, H, S } from './pixels'
@@ -31,6 +32,7 @@ import ModelPicker, { names } from './ModelPicker'
 import { makePatch, parsePoint, coordinates } from './geo'
 import './style.css'
 
+const ModelGrid = React.lazy(() => import('./ModelGrid'))
 const Imagery = React.lazy(() => import('./CompareImagery'))
 const PatchMap = React.lazy(() => import('./PatchMap'))
 const params = new URLSearchParams(location.search)
@@ -187,6 +189,17 @@ function Method({ close }) {
         date. Use the top-right menu to change the main model. Drag the divider, blend the two layers or
         show absolute RGB differences at 6× brightness. Zoom in, then drag to pan. A difference can be a
         registration shift, a change over time or a model artifact.
+      </p>
+      <p>
+        Run on patch opens Three-up with World Imagery, Sentinel-2 and your model. Use Swipe to compare
+        any pair. Grid opens All models with six predictions. Drag or zoom any pane to move them all.
+        Choose a new date to replace the Sentinel image and all predictions together. The reference keeps
+        its own acquisition date.
+      </p>
+      <p>
+        Find differences visits up to five 160 m squares where the six predictions disagree most on
+        detail within a Sentinel pixel. These are places to inspect. Agreement and sharpness cannot
+        establish accuracy.
       </p>
       <p>
         Choose High-res imagery for a map comparison. Esri World Imagery displays a publicly shared map.
@@ -441,16 +454,26 @@ function Workbench({
       preset && new URLSearchParams(location.search).has('example') && examples[site.id]?.id === preset,
     ),
   )
+  const [grid, showGrid] = useState(() => {
+    const mode = new URLSearchParams(location.search).get('grid')
+    return mode === '1' ? 'all' : ['three', 'swipe'].includes(mode) ? mode : ''
+  })
+  const [custom, configure] = useState(null)
   const [imagery, showImagery] = useState(() => {
     const key = new URLSearchParams(location.search).get('imagery')
-    return ['world', 'open'].includes(key) ? key : ''
+    if (grid && hasReference(site) && (key === 'archive' || (!key && guided))) return 'archive'
+    return ['world', 'open'].includes(key) ? key : grid ? 'world' : ''
   })
-  function openImagery(key) {
+  function openImagery(key, asGrid = '') {
     const url = new URL(location.href)
     if (key && key !== 'xyz') url.searchParams.set('imagery', key)
     else url.searchParams.delete('imagery')
+    if (asGrid) url.searchParams.set('grid', asGrid === 'all' ? '1' : asGrid)
+    else url.searchParams.delete('grid')
     history.replaceState(null, '', url)
+    showGrid(asGrid)
     showImagery(key)
+    if (!key) configure(null)
   }
   const [focus, setFocus] = useState(guided ? examples[site.id] : null)
   const { frame, dates, pending, message, select, refresh } = useScene(site, guided)
@@ -459,11 +482,20 @@ function Workbench({
   const [retry, restart] = useState(0)
   const [marking, mark] = useState(false)
   const [point, place] = useState(null)
-  const prediction = usePrediction(site, frame, model, retry)
-  // The worker handles one inference at a time. Always finish the right layer
-  // before starting the optional second model on the same acquisition.
   const left = reference ? '' : against
-  const comparison = usePrediction(site, left && prediction.pixels ? frame : null, left, retry)
+  const outputs = usePredictions(
+    site,
+    frame,
+    grid === 'all'
+      ? ['bicubic', 'quick', 'rgb', 'srnet', 'sen2sr', 'opensr', 'plus']
+      : grid
+        ? [model]
+        : [model, left],
+    retry,
+  )
+  const prediction = outputs[model] || {},
+    comparison = outputs[left] || {}
+  const openGrid = () => openImagery(imagery || (reference ? 'archive' : 'world'), 'all')
   const ready = !!prediction.pixels && (!left || !!comparison.pixels)
   function inspect() {
     setAgainst('')
@@ -514,6 +546,14 @@ function Workbench({
                   {name}
                 </button>
               ))}
+              <button
+                onClick={openGrid}
+                className="grid-button"
+                title="Compare all models in a synchronized grid"
+              >
+                <GridFour size={17} />
+                Grid
+              </button>
             </div>
             <button
               className="save"
@@ -688,13 +728,41 @@ function Workbench({
             </div>
           }
         >
-          <Imagery
-            {...{ site, frame, model, setModel, prediction, pending }}
-            source={imagery}
-            change={openImagery}
-            close={() => openImagery('')}
-            retry={() => restart((n) => n + 1)}
-          />
+          {grid ? (
+            <ModelGrid
+              {...{
+                site,
+                frame,
+                dates,
+                select,
+                pending,
+                refresh,
+                message,
+                outputs,
+                custom,
+                configure,
+                focus,
+                day,
+                model,
+                setModel,
+                openMap,
+              }}
+              layout={grid}
+              setLayout={(mode) => openImagery(imagery, mode)}
+              source={imagery}
+              change={(value) => openImagery(value, grid)}
+              retry={() => restart((n) => n + 1)}
+              close={() => openImagery('')}
+            />
+          ) : (
+            <Imagery
+              {...{ site, frame, model, setModel, prediction, pending, custom, configure, openGrid }}
+              source={imagery}
+              change={openImagery}
+              close={() => openImagery('')}
+              retry={() => restart((n) => n + 1)}
+            />
+          )}
         </React.Suspense>
       )}
       {point && (
@@ -735,6 +803,11 @@ function App({ sites }) {
   }
   const [dialog, open] = useState(params.get('map') === '1' ? 'map' : null)
   const [notes, update] = useState(readNotes)
+  const [mapCenter, centerMap] = useState(null)
+  function openMap(point) {
+    centerMap(Number.isFinite(point?.lat) ? point : null)
+    open('map')
+  }
   const [started, start] = useState(dialog !== 'map')
   const [revision, refresh] = useState(0)
   function setModel(value) {
@@ -754,18 +827,22 @@ function App({ sites }) {
   function choose(next, selected = model) {
     const url = new URL(location.href)
     changeLeft('')
-    for (const key of ['map', 'example', 'lat', 'lon', 'against', 'imagery'])
+    for (const key of ['map', 'example', 'lat', 'lon', 'against', 'imagery', 'grid'])
       url.searchParams.delete(key)
     url.hash = next.custom ? '' : next.id
     if (next.custom) {
       url.searchParams.set('lat', next.lat)
       url.searchParams.set('lon', next.lon)
     }
+    if (next.camera) {
+      url.searchParams.set('grid', 'three')
+      url.searchParams.set('imagery', 'world')
+    }
     url.searchParams.set('model', selected)
     history.replaceState(null, '', url)
     setSite(next)
     changeModel(selected)
-    if (next.custom) refresh((n) => n + 1)
+    if (next.camera) refresh((n) => n + 1)
     open(null)
     start(true)
     if (innerWidth < 900) scrollTo({ top: 0, behavior: 'smooth' })
@@ -779,7 +856,7 @@ function App({ sites }) {
             Sentinel Lens<span>Super-resolution explorer</span>
           </div>
           <nav>
-            <button className="map-launch" onClick={() => open('map')}>
+            <button className="map-launch" onClick={openMap}>
               <MapTrifold size={18} />
               Pick on map
             </button>
@@ -804,7 +881,7 @@ function App({ sites }) {
           <Workbench
             key={site.id + revision}
             {...{ site, sites, choose, model, setModel, notes, update, against, setAgainst }}
-            openMap={() => open('map')}
+            openMap={openMap}
           />
         )}
         <footer>
@@ -822,7 +899,7 @@ function App({ sites }) {
             </div>
           }
         >
-          <PatchMap site={site} model={model} close={closeMap} run={choose} />
+          <PatchMap sites={sites} site={mapCenter || site} model={model} close={closeMap} run={choose} />
         </React.Suspense>
       )}
       {dialog === 'method' && <Method close={() => open(null)} />}

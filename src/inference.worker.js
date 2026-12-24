@@ -7,7 +7,7 @@ import cpuWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 const sessions = new Map()
 let forceCPU = false,
   runtime
-let jobId
+let jobId, cancelled
 const report = (stage) => postMessage({ stage, id: jobId })
 
 let transfer
@@ -92,7 +92,7 @@ async function predict({ model, base, cpu }, input) {
     }
     const result = isLarge(model)
       ? await tiled(input, channels, async (tile, step) => {
-          if (queued) throw Error('Superseded')
+          if (queued || cancelled === jobId) throw Error('Superseded')
           report(provider + ' · tile ' + step + '/6')
           const part = await run(tile, tileSize, tileSize)
           await new Promise((resolve) => setTimeout(resolve, 0))
@@ -103,7 +103,7 @@ async function predict({ model, base, cpu }, input) {
     if (!pixels.some((v, i) => i % 4 !== 3 && v > 0)) throw Error('Invalid output')
     return { pixels, provider, ms: Math.round(performance.now() - start) }
   } catch (e) {
-    if (!queued && !(cpu || forceCPU)) {
+    if (!queued && cancelled !== jobId && !(cpu || forceCPU)) {
       forceCPU = true
       report('Switching to WASM')
       return predict({ model, base, cpu: true }, input)
@@ -114,6 +114,14 @@ async function predict({ model, base, cpu }, input) {
 let queued,
   busy = false
 onmessage = async ({ data }) => {
+  if (data.cancel) {
+    if (queued?.id === data.cancel) queued = null
+    if (jobId === data.cancel) {
+      cancelled = jobId
+      transfer?.abort()
+    }
+    return
+  }
   queued = data
   transfer?.abort()
   if (busy) return

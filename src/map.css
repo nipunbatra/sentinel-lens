@@ -313,3 +313,70 @@ body:has(.patch-dialog[open]) {
 .tile-error {
   z-index: 470;
 }
+.map-stage.world {
+  background: #232b28;
+}
+.world .patch-map.leaflet-container {
+  background: transparent;
+}
+.world .patch-map,
+.world .map-window {
+  clip-path: inset(0 0 24px);
+}
+.world .leaflet-control-zoom {
+  margin-bottom: 36px;
+}
+.map-switch {
+  position: absolute;
+  z-index: 1100;
+  top: 11px;
+  left: 11px;
+  background: #161c19f5;
+  padding: 4px;
+  border-radius: 8px;
+  box-shadow: 0 1px 9px #0003;
+  display: flex;
+}
+.map-switch button {
+  font-size: 13px;
+  padding: 7px 12px;
+  color: #d2d8d6;
+  border-radius: 5px;
+}
+.map-switch button[aria-pressed='true'] {
+  color: #141712;
+  background: var(--highlight);
+  font-weight: 550;
+}
+.map-sites {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  border: 1px solid #414646;
+  border-radius: 8px;
+  outline: none;
+}
+.map-sites select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-sites:focus-within {
+  outline: 1px solid var(--highlight);
+}
+@media (max-width: 460px) {
+  .map-search-row .outline {
+    padding: 0 6px;
+  }
+  .map-search {
+    padding-inline: 7px;
+  }
+  .map-search input {
+    font-size: 14px;
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
+  BookmarkSimple,
   Crosshair,
   GlobeHemisphereWest,
   MagnifyingGlass,
@@ -11,6 +12,9 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import ModelPicker from './ModelPicker'
 import { makePatch, coordinates, parsePoint } from './geo'
+import { registration } from './registration'
+import { cameraView } from './gridCamera'
+import MapLayer from './MapLayer'
 import './map.css'
 
 function fit(map, point) {
@@ -21,11 +25,12 @@ function fit(map, point) {
   map.setView([point.lat, point.lon], zoom, { animate: false, reset: true })
 }
 
-export default function PatchMap({ site, model, close, run }) {
+export default function PatchMap({ site, sites, model, close, run }) {
   const dialog = useRef(),
     canvas = useRef(),
     mapRef = useRef(),
     request = useRef()
+  const [surface, show] = useState('world')
   const [selection, select] = useState(null)
   const [query, type] = useState('')
   const [results, list] = useState([])
@@ -41,7 +46,7 @@ export default function PatchMap({ site, model, close, run }) {
       trackResize: false,
       zoomControl: false,
       minZoom: 2,
-      maxZoom: 18,
+      maxZoom: 19,
       zoomAnimation: false,
       scrollWheelZoom: 'center',
       touchZoom: 'center',
@@ -50,7 +55,7 @@ export default function PatchMap({ site, model, close, run }) {
     })
     mapRef.current = map
     map.attributionControl.setPrefix(false)
-    L.control.zoom({ position: 'bottomright' }).addTo(map)
+    L.control.zoom({ position: 'bottomleft' }).addTo(map)
     function update() {
       const { lat, lng } = map.getCenter()
       const lon = lng >= -180 && lng <= 180 ? lng : L.Util.wrapNum(lng, [-180, 180], true)
@@ -61,7 +66,14 @@ export default function PatchMap({ site, model, close, run }) {
           return p.x + ',' + p.y
         })
         .join(' ')
-      select({ patch, outline })
+      const size = 256 * 2 ** map.getZoom()
+      const center = map.project(map.getCenter())
+      const extent = map.getSize()
+      select({
+        patch,
+        outline,
+        view: { x: center.x / size, y: center.y / size, size, w: extent.x, h: extent.y },
+      })
     }
     map.on('move resize', update)
     map.on('click', (event) => {
@@ -70,16 +82,9 @@ export default function PatchMap({ site, model, close, run }) {
       if (map.getZoom() < 10 && makePatch(lat, lng)) fit(map, point)
       else map.panTo(event.latlng, { animate: false })
     })
-    fit(map, site)
+    if (site.z) map.setView([site.lat, site.lon], site.z, { animate: false })
+    else fit(map, site)
     update()
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>',
-    })
-      .on('tileerror', () => warn(true))
-      .on('tileload', () => warn(false))
-      .addTo(map)
     // Leaflet rounds offsets to display pixels. Restore the geographic center
     // so a keyboard, rotation or window resize never changes the patch.
     const resize = new ResizeObserver(() => {
@@ -94,7 +99,42 @@ export default function PatchMap({ site, model, close, run }) {
       request.current?.abort()
     }
   }, [site])
+  useLayoutEffect(() => {
+    if (surface !== 'streets') return
+    const map = mapRef.current
+    const layer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>',
+    })
+      .on('tileerror', () => warn(true))
+      .on('tileload', () => warn(false))
+      .addTo(map)
+    return () => {
+      layer.remove()
+      warn(false)
+    }
+  }, [surface, site])
   const patch = selection?.patch
+  function submit() {
+    const { view } = selection
+    const reg = registration(patch)
+    const base = cameraView(reg, view.w, view.h, { zoom: 1, dx: 0, dy: 0 })
+    const dx = view.x - reg.x
+    const camera = {
+      dx: dx - Math.round(dx),
+      dy: view.y - reg.y,
+      zoom: Math.max(1.15, Math.min(12, view.size / base.size)),
+    }
+    // Attach the dated reference and preview only for an identical pixel grid.
+    const study = sites.find(
+      (s) => s.epsg === patch.epsg && s.west === patch.west && s.north === patch.north,
+    )
+    run(
+      study ? { ...study, camera } : { ...patch, camera, name: nearby ? place.name : patch.name },
+      choice,
+    )
+  }
   function clear() {
     request.current?.abort()
     type('')
@@ -154,7 +194,7 @@ export default function PatchMap({ site, model, close, run }) {
         <div className="map-heading">
           <div>
             <h2>Select a patch</h2>
-            <p>Drag the map or click to center the frame. Zoom changes only the map view.</p>
+            <p>Drag or click to center the frame. Zoom in to inspect a feature before you run.</p>
           </div>
           <button className="icon" aria-label="Close map" onClick={close}>
             <X />
@@ -206,6 +246,24 @@ export default function PatchMap({ site, model, close, run }) {
               </div>
             )}
           </form>
+          <label className="outline map-sites" title="Jump to a study site">
+            <BookmarkSimple size={19} />
+            <span>Study sites</span>
+            <select
+              value=""
+              aria-label="Jump to study site"
+              onChange={(e) => move(sites.find((s) => s.id === e.target.value))}
+            >
+              <option value="" disabled>
+                Choose a study site
+              </option>
+              {sites.map((s) => (
+                <option value={s.id} key={s.id}>
+                  {s.name} · {s.target}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             className="outline"
             title="World view"
@@ -225,7 +283,16 @@ export default function PatchMap({ site, model, close, run }) {
             <span>Fit patch</span>
           </button>
         </div>
-        <div className="map-stage">
+        <div className={'map-stage ' + surface}>
+          {selection && surface === 'world' && <MapLayer view={selection.view} source="world" />}
+          <div className="map-switch">
+            <button aria-pressed={surface === 'world'} onClick={() => show('world')}>
+              World Imagery
+            </button>
+            <button aria-pressed={surface === 'streets'} onClick={() => show('streets')}>
+              Streets
+            </button>
+          </div>
           <div ref={canvas} className="patch-map" aria-label="Patch map" />
           {patch && (
             <>
@@ -252,7 +319,22 @@ export default function PatchMap({ site, model, close, run }) {
           )}
         </div>
         <div className="map-credit">
-          <span>Sentinel-2 · 2.88 × 1.92 km</span>
+          <span>
+            Fixed patch · 2.88 × 1.92 km
+            {surface === 'world' && (
+              <>
+                {' '}
+                ·{' '}
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href="https://www.arcgis.com/home/item.html?id=bc5d31b3d98340b29ef1402592cdb8df"
+                >
+                  Esri World Imagery
+                </a>
+              </>
+            )}
+          </span>
           <span>
             Search by{' '}
             <a href="https://open-meteo.com/en/docs/geocoding-api" rel="noreferrer" target="_blank">
@@ -266,11 +348,7 @@ export default function PatchMap({ site, model, close, run }) {
             <span>{patch ? coordinates(patch) : 'Move between 80° S and 84° N'}</span>
           </div>
           <ModelPicker model={choice} setModel={pick} label="Patch model" />
-          <button
-            className="primary"
-            disabled={!patch || !!query.trim()}
-            onClick={() => run(nearby ? { ...patch, name: place.name } : patch, choice)}
-          >
+          <button className="primary" disabled={!patch || !!query.trim()} onClick={submit}>
             Run on patch <ArrowRight size={18} />
           </button>
         </div>

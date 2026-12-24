@@ -1374,3 +1374,18 @@ button.outline:not(:focus-visible) {
     flex-wrap: wrap;
   }
 }
+.modes .grid-button {
+  color: var(--highlight);
+}
+@media (max-width: 1150px) and (min-width: 900px),
+  (max-width: 790px) and (min-width: 641px),
+  (max-width: 480px) {
+  .modes button svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .modes button {
+    padding-inline: 4px;
+  }
+}

@@ -143,69 +143,108 @@ export function useScene(site, guided) {
 let worker,
   seq = 0
 const results = new Map()
-export function usePrediction(site, frame, model, retry) {
-  const [state, set] = useState({})
-  const key = [site.id, frame?.item, frame?.live, model, retry].join('/')
-  useEffect(() => {
-    if (!frame) return
-    if (results.has(key)) {
-      set(results.get(key))
-      return
+
+// One worker owns the ONNX sessions. Schedule only one outstanding request,
+// regardless of how many layers the current view needs.
+function infer(model, cube, signal, stage) {
+  if (!worker) worker = new Worker(new URL('./inference.worker.js', import.meta.url), { type: 'module' })
+  const current = worker,
+    id = ++seq
+  return new Promise((resolve, reject) => {
+    function cleanup() {
+      signal.removeEventListener('abort', cancel)
+      current.onmessage = null
+      current.onerror = null
     }
-    const id = ++seq
-    const cpu = new URLSearchParams(location.search).get('engine') === 'wasm'
-    if (!worker)
-      worker = new Worker(new URL('./inference.worker.js', import.meta.url), { type: 'module' })
-    set({ key, stage: model === 'bicubic' ? 'Resampling' : 'Loading model' })
-    const fail = () => {
-      set({ key, error: true })
-      worker?.terminate()
+    function cancel() {
+      cleanup()
+      current.postMessage({ cancel: id })
+      reject(signal.reason)
+    }
+    function fail() {
+      cleanup()
+      current.terminate()
       worker = null
+      reject(Error('Inference failed'))
     }
-    worker.onerror = fail
-    worker.onmessage = ({ data }) => {
+    current.onerror = fail
+    current.onmessage = ({ data }) => {
       if (data.id !== id) return
-      if (data.stage) {
-        set({ key, stage: data.stage })
-        return
-      }
+      if (data.stage) return stage(data.stage)
       if (data.error) {
         console.warn('Inference:', data.error)
         fail()
         return
       }
-      const result = { key, ...data }
-      if (results.size >= 6) results.delete(results.keys().next().value)
-      results.set(key, result)
-      set(result)
+      cleanup()
+      resolve(data)
     }
+    signal.addEventListener('abort', cancel, { once: true })
+    current.postMessage({
+      base: new URL('.', document.baseURI).href,
+      cube,
+      model,
+      id,
+      cpu: new URLSearchParams(location.search).get('engine') === 'wasm',
+    })
+  })
+}
+
+export function usePredictions(site, frame, models, retry) {
+  const [state, set] = useState({})
+  const frameKey = [site.id, frame?.item, frame?.live].join('/')
+  const plan = [...new Set(models.filter(Boolean))].join(',')
+  useEffect(() => {
+    if (!frame) return
     const controller = new AbortController()
-    async function submit() {
-      let cube = frame.cube
-      if (usesNir(model) && frame.live) {
-        set({ key, stage: 'Reading near-infrared' })
-        try {
-          cube = await withNir(
-            site,
-            frame,
-            AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
-          )
-        } catch {
-          if (!controller.signal.aborted) set({ key, error: true })
-          return
+    const { signal } = controller
+    const keys = plan.split(',')
+    const layers = {}
+    for (const id of keys) {
+      const cached = results.get(frameKey + '/' + id)
+      if (cached) layers[id] = cached
+    }
+    function publish() {
+      if (!signal.aborted) set({ frameKey, layers: { ...layers } })
+    }
+    publish()
+    // One near-infrared read serves both satellite networks. Fetch it
+    // while the first RGB predictions are running.
+    const needsBand = frame.live && keys.some((k) => !layers[k] && usesNir(k))
+    const nir = needsBand
+      ? withNir(site, frame, AbortSignal.any([signal, AbortSignal.timeout(60000)])).catch(() => null)
+      : null
+    async function run() {
+      for (const model of keys) {
+        if (signal.aborted) return
+        if (layers[model]) continue
+        const stage = (value) => {
+          layers[model] = { stage: value }
+          publish()
         }
+        try {
+          let cube = frame.cube
+          if (usesNir(model) && nir) {
+            stage('Reading near-infrared')
+            cube = await nir
+            if (signal.aborted) return
+            if (!cube) throw Error('Near-infrared unavailable')
+          }
+          stage(model === 'bicubic' ? 'Resampling' : 'Loading model')
+          const result = await infer(model, cube, signal, stage)
+          if (signal.aborted) return
+          layers[model] = result
+          if (results.size >= 14) results.delete(results.keys().next().value)
+          results.set(frameKey + '/' + model, result)
+        } catch (err) {
+          if (signal.aborted) return
+          layers[model] = { error: true, reason: err.message }
+        }
+        publish()
       }
-      if (!controller.signal.aborted)
-        worker.postMessage({ base: new URL('.', document.baseURI).href, cube, model, id, cpu })
     }
-    submit()
-    return () => {
-      controller.abort()
-      if (worker) {
-        worker.onmessage = null
-        worker.onerror = null
-      }
-    }
-  }, [key, frame, model])
-  return state.key === key ? state : {}
+    run()
+    return () => controller.abort()
+  }, [site, frame, frameKey, plan, retry])
+  return state.frameKey === frameKey ? state.layers : {}
 }

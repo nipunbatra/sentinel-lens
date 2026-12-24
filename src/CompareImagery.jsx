@@ -15,7 +15,7 @@ import { W, H, S } from './pixels'
 import ModelPicker from './ModelPicker'
 import './imagery.css'
 
-function World({ view }) {
+export function World({ view }) {
   const ref = useRef()
   const [error, fail] = useState(false)
   const move = () =>
@@ -46,8 +46,8 @@ function World({ view }) {
     />
   )
 }
-const oam = 'https://global.imagery.hotosm.org/{z}/{x}/{y}.png'
-function XYZ({ view, source, credit }) {
+export const oam = 'https://global.imagery.hotosm.org/{z}/{x}/{y}.png'
+export function XYZ({ view, source, credit, externalCredit = false }) {
   const ref = useRef()
   const [msg, status] = useState('')
   useEffect(() => {
@@ -105,15 +105,17 @@ function XYZ({ view, source, credit }) {
           {msg}
         </div>
       )}
-      <div className="xyz-credit">
-        {source === oam ? (
-          <a href="https://openaerialmap.org/" target="_blank" rel="noreferrer">
-            © OIN contributors · OpenAerialMap · CC BY 4.0
-          </a>
-        ) : (
-          credit
-        )}
-      </div>
+      {!externalCredit && (
+        <div className="xyz-credit">
+          {source === oam ? (
+            <a href="https://openaerialmap.org/" target="_blank" rel="noreferrer">
+              © OIN contributors · OpenAerialMap · CC BY 4.0
+            </a>
+          ) : (
+            credit
+          )}
+        </div>
+      )}
     </>
   )
 }
@@ -136,7 +138,12 @@ function Prediction({ view, pixels, pos, blend }) {
     </div>
   )
 }
-const labels = { world: 'World Imagery', open: 'OpenAerialMap', xyz: 'Custom XYZ' }
+export const labels = {
+  archive: 'DigitalGlobe 2018',
+  world: 'World Imagery',
+  open: 'OpenAerialMap',
+  xyz: 'Custom XYZ',
+}
 export default function Imagery({
   site,
   source,
@@ -147,6 +154,9 @@ export default function Imagery({
   prediction,
   pending,
   retry,
+  custom,
+  configure,
+  openGrid,
   close,
 }) {
   const root = useRef(),
@@ -157,8 +167,6 @@ export default function Imagery({
   const [offset, pan] = useState([0, 0])
   const [blend, mix] = useState(false)
   const [pos, split] = useState(50)
-  const [custom, configure] = useState(null)
-  const [error, fail] = useState('')
   const reg = useMemo(() => registration(site), [site])
   const view = useMemo(() => viewport(reg, ...size, level, offset), [reg, size, level, offset])
   const ready = !!prediction.pixels
@@ -204,27 +212,6 @@ export default function Imagery({
       bound(offset[1] + dy / view.size, (Math.abs(reg.axes[3]) * H * S) / 2),
     ])
   }
-  function submit(e) {
-    e.preventDefault()
-    const data = new FormData(e.target)
-    const url = data.get('url').trim(),
-      credit = data.get('credit').trim()
-    try {
-      const href = new URL(url)
-      if (
-        href.protocol !== 'https:' ||
-        href.password ||
-        href.username ||
-        !['{x}', '{y}', '{z}'].every((k) => url.includes(k)) ||
-        !credit
-      )
-        throw Error()
-      configure({ url, credit })
-      fail('')
-    } catch {
-      fail('Use an HTTPS template with {z}, {x} and {y}, and provide attribution.')
-    }
-  }
   return (
     <dialog
       ref={root}
@@ -259,33 +246,13 @@ export default function Imagery({
                 {v ? 'Blend' : 'Split'}
               </button>
             ))}
+            <button onClick={openGrid}>Grid</button>
           </div>
           <ModelPicker model={model} setModel={setModel} label="Imagery comparison model" />
         </div>
         <div ref={stage} className="hr-scene">
           {waiting ? (
-            <form className="custom-xyz" onSubmit={submit}>
-              <strong>Use your own XYZ tiles</strong>
-              <p>
-                Use a permitted Web Mercator imagery service that allows browser requests. The address
-                stays in this dialog and is sent to the tile provider.
-              </p>
-              <label>
-                Tile URL
-                <input
-                  name="url"
-                  required
-                  autoComplete="off"
-                  placeholder="https://example.org/{z}/{x}/{y}.jpg"
-                />
-              </label>
-              <label>
-                Attribution
-                <input name="credit" required maxLength={120} placeholder="Provider and license" />
-              </label>
-              {error && <p role="alert">{error}</p>}
-              <button className="primary">Show imagery</button>
-            </form>
+            <CustomXYZ configure={configure} />
           ) : (
             size[0] > 0 && (
               <>
@@ -404,5 +371,54 @@ export default function Imagery({
         </p>
       </div>
     </dialog>
+  )
+}
+
+export function CustomXYZ({ configure }) {
+  const [error, fail] = useState('')
+  function submit(e) {
+    e.preventDefault()
+    const data = new FormData(e.target)
+    const url = data.get('url').trim(),
+      credit = data.get('credit').trim()
+    try {
+      const href = new URL(url)
+      if (
+        href.protocol !== 'https:' ||
+        href.password ||
+        href.username ||
+        !['{x}', '{y}', '{z}'].every((k) => url.includes(k)) ||
+        !credit
+      )
+        throw Error()
+      configure({ url, credit })
+      fail('')
+    } catch {
+      fail('Use an HTTPS template with {z}, {x} and {y}, and provide attribution.')
+    }
+  }
+  return (
+    <form className="custom-xyz" onSubmit={submit}>
+      <strong>Use your own XYZ tiles</strong>
+      <p>
+        Use a permitted Web Mercator imagery service that allows browser requests. The address stays in
+        this dialog and is sent to the tile provider.
+      </p>
+      <label>
+        Tile URL
+        <input
+          name="url"
+          required
+          autoComplete="off"
+          placeholder="https://example.org/{z}/{x}/{y}.jpg"
+        />
+      </label>
+      <label>
+        Attribution
+        <input name="credit" required maxLength={120} placeholder="Provider and license" />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <button className="primary">Show imagery</button>
+    </form>
   )
 }

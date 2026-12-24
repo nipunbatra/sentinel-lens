@@ -25,7 +25,7 @@ export function raster(pixels, w, h) {
   canvas.getContext('2d').putImageData(new ImageData(pixels, w, h), 0, 0)
   return canvas
 }
-function Raster({ pixels, scale, style }) {
+export function Raster({ pixels, scale, style }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const ctx = ref.current.getContext('2d')

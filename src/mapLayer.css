@@ -1,0 +1,15 @@
+.grid-map {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: #19201e;
+}
+.grid-map iframe,
+.grid-map canvas {
+  display: block;
+  border: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
