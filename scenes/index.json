@@ -1,0 +1,172 @@
+[
+  {
+    "id": "kochi",
+    "name": "Kochi",
+    "state": "Kerala",
+    "type": "Port",
+    "lat": 9.9681,
+    "lon": 76.2582,
+    "target": "Kochi harbour",
+    "note": "Check the white storage tanks on Willingdon Island. Does the model merge groups of circles into a single roof?",
+    "epsg": 32643,
+    "west": 636480,
+    "north": 1103100,
+    "dates": [
+      {
+        "item": "S2B_T43PFM_20180203T052538_L2A",
+        "date": "2018-02-03",
+        "cloud": 0
+      },
+      {
+        "date": "2026-12-21",
+        "item": "S2B_T43PFM_20261221T053036_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "ahmedabad",
+    "name": "Ahmedabad",
+    "state": "Gujarat",
+    "type": "Urban",
+    "lat": 23.0895,
+    "lon": 72.5984,
+    "target": "Stadium & riverfront",
+    "note": "Check the curve of the stadium roof and the separation between the riverbank and parallel roads.",
+    "epsg": 32643,
+    "west": 252560,
+    "north": 2556420,
+    "dates": [
+      {
+        "date": "2026-12-14",
+        "item": "S2A_T43QBF_20261214T055016_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "doraha",
+    "name": "Doraha",
+    "state": "Punjab",
+    "type": "Farmland",
+    "lat": 30.8272,
+    "lon": 76.0163,
+    "target": "Field boundaries",
+    "note": "Look for field edges that continue through a junction or disappear into an adjacent crop.",
+    "epsg": 32643,
+    "west": 595760,
+    "north": 3411860,
+    "dates": [
+      {
+        "date": "2026-12-17",
+        "item": "S2B_T43REQ_20261217T054805_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "kolkata",
+    "name": "Kolkata",
+    "state": "West Bengal",
+    "type": "Urban",
+    "lat": 22.5845,
+    "lon": 88.3469,
+    "target": "Howrah Bridge",
+    "note": "Trace the bridge from bank to bank. Check narrow roads and roofs on either end for false connections.",
+    "epsg": 32645,
+    "west": 637020,
+    "north": 2499120,
+    "dates": [
+      {
+        "date": "2026-12-16",
+        "item": "S2A_T45QXE_20261216T044225_L2A",
+        "cloud": 0.01
+      }
+    ]
+  },
+  {
+    "id": "kuttanad",
+    "name": "Kuttanad",
+    "state": "Kerala",
+    "type": "Farmland",
+    "lat": 9.537,
+    "lon": 76.456,
+    "target": "Paddy bunds",
+    "note": "Check where thin strips of land separate paddy fields from canals. Water levels change between seasons.",
+    "epsg": 32643,
+    "west": 658360,
+    "north": 1055520,
+    "dates": [
+      {
+        "item": "S2B_T43PFL_20180203T052538_L2A",
+        "date": "2018-02-03",
+        "cloud": 0
+      },
+      {
+        "date": "2026-12-23",
+        "item": "S2C_T43PFL_20261223T052016_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "kandla",
+    "name": "Kandla",
+    "state": "Gujarat",
+    "type": "Coast",
+    "lat": 23.062,
+    "lon": 70.207,
+    "target": "Tidal flats",
+    "note": "Follow the road to the waterfront. Look for narrow tidal creeks that blend into the mudflats.",
+    "epsg": 32642,
+    "west": 622200,
+    "north": 2551860,
+    "dates": [
+      {
+        "item": "S2C_T42QXL_20261215T055948_L2A",
+        "date": "2026-12-15",
+        "cloud": 0
+      }
+    ]
+  },
+  {
+    "id": "gosaba",
+    "name": "Gosaba",
+    "state": "West Bengal",
+    "type": "Delta",
+    "lat": 22.1666,
+    "lon": 88.8031,
+    "target": "Tidal channels",
+    "note": "Trace channels as they narrow. A continuous line in the prediction may cross a real break in the bank.",
+    "epsg": 32645,
+    "west": 684480,
+    "north": 2453340,
+    "dates": [
+      {
+        "item": "S2B_T45QXE_20261219T044846_L2A",
+        "date": "2026-12-19",
+        "cloud": 0
+      }
+    ]
+  },
+  {
+    "id": "gandhinagar",
+    "name": "Gandhinagar",
+    "state": "Gujarat",
+    "type": "Campus",
+    "lat": 23.2118,
+    "lon": 72.6856,
+    "target": "IIT Gandhinagar",
+    "note": "Inspect building clusters and paths on campus. Check whether small courtyards have been filled in.",
+    "epsg": 32643,
+    "west": 261700,
+    "north": 2569820,
+    "dates": [
+      {
+        "item": "S2C_T43QBF_20261212T054231_L2A",
+        "date": "2026-12-12",
+        "cloud": 0
+      }
+    ]
+  }
+]
