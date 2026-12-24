@@ -133,11 +133,20 @@ export async function load(site, d, signal, auto = false, status) {
       pending.abort()
     }
   } else {
-    const r = await fetch('./scenes/' + site.id + '/' + d.item + '.bin', { signal })
-    if (!r.ok) throw Error('Snapshot unavailable')
-    const cube = new Uint16Array(await r.arrayBuffer())
-    if (cube.length !== 4 * N) throw Error('Invalid snapshot')
-    entry = { ...d, cube, live: false }
+    const url = './scenes/' + site.id + '/' + d.item + '.bin'
+    for (const timeout of [10000, 16000, 30000]) {
+      signal.throwIfAborted()
+      try {
+        const r = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]) })
+        if (!r.ok) throw Error('Snapshot unavailable')
+        const cube = new Uint16Array(await r.arrayBuffer())
+        if (cube.length !== 4 * N) throw Error('Invalid snapshot')
+        entry = { ...d, cube, live: false }
+        break
+      } catch (error) {
+        if (timeout === 30000 || signal.aborted) throw error
+      }
+    }
   }
   if (cache.size >= 18) cache.delete(cache.keys().next().value)
   cache.set(key, entry)

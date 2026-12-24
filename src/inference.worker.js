@@ -11,7 +11,7 @@ let jobId
 const report = (stage) => postMessage({ stage, id: jobId })
 
 let transfer
-async function asset(url, large = false) {
+async function asset(url, label = 'Model') {
   // Cache by versioned URL. Private windows may disable the Cache API.
   let store
   try {
@@ -21,10 +21,10 @@ async function asset(url, large = false) {
   } catch {
     store = null
   }
-  if (large) {
+  if (import.meta.env.PROD && typeof DecompressionStream !== 'undefined') {
     transfer = new AbortController()
     try {
-      const data = await downloadGraph(url, (p) => report('Model · ' + p + '%'), transfer.signal)
+      const data = await downloadGraph(url, (p) => report(label + ' · ' + p + '%'), transfer.signal)
       if (store) await store.put(url, new Response(data)).catch(() => {})
       return data
     } finally {
@@ -42,7 +42,7 @@ async function backend(cpu) {
   const gpu = !cpu && !!(await navigator.gpu?.requestAdapter().catch(() => null))
   const [ort, wasm] = await Promise.all([
     gpu ? import('onnxruntime-web/webgpu') : import('onnxruntime-web/wasm'),
-    asset(new URL(gpu ? gpuWasm : cpuWasm, import.meta.url).href),
+    asset(new URL(gpu ? gpuWasm : cpuWasm, import.meta.url).href, 'Runtime'),
   ])
   ort.env.wasm.numThreads = 1
   ort.env.wasm.wasmBinary = wasm
@@ -64,7 +64,7 @@ async function predict({ model, base, cpu }, input) {
           }
         }
       }
-      const weights = await asset(new URL('models/' + model + '.onnx?v=1', base).href, isLarge(model))
+      const weights = await asset(new URL('models/' + model + '.onnx?v=1', base).href)
       report('Preparing model')
       const session = await ort.InferenceSession.create(new Uint8Array(weights), {
         executionProviders: gpu ? ['webgpu', 'wasm'] : ['wasm'],

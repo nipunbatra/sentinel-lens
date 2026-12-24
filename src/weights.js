@@ -1,58 +1,41 @@
-// Read the larger graphs in bounded requests so an interrupted transfer only
-// repeats a small part. A static server without Range support returns 200.
+// The production build divides compressed assets into small, individually
+// retryable files. This also works on hosts that ignore HTTP Range requests.
 export async function downloadGraph(url, progress, signal, request = fetch) {
-  const step = 1024 * 1024
-  let next = 0,
-    received = 0,
-    output
-  async function chunk(start) {
-    const end = output ? Math.min(start + step, output.length) - 1 : step - 1
+  const base = new URL(url)
+  async function part(i) {
+    const path = new URL(base)
+    path.pathname += '.part' + i
     for (let attempt = 0; attempt < 4; attempt++) {
       signal.throwIfAborted()
       try {
-        const res = await request(url, {
-          headers: { Range: 'bytes=' + start + '-' + end },
-          signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+        const response = await request(path, {
+          signal: AbortSignal.any([signal, AbortSignal.timeout([14000, 22000, 32000, 45000][attempt])]),
         })
-        if (start === 0 && res.status === 200) {
-          output = new Uint8Array(await res.arrayBuffer())
-          next = output.length
-          return
-        }
-        const h = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(res.headers.get('Content-Range') || '')
-        if (
-          res.status !== 206 ||
-          !h ||
-          +h[1] !== start ||
-          +h[2] !== end ||
-          +h[3] > 64 * step ||
-          +h[3] < end + 1 ||
-          (output && output.length !== +h[3])
-        ) {
-          await res.body?.cancel()
-          throw Error('Unexpected model byte range')
-        }
-        const bytes = new Uint8Array(await res.arrayBuffer())
-        if (bytes.length !== end - start + 1) throw Error('Incomplete model part')
-        output ??= new Uint8Array(+h[3])
-        output.set(bytes, start)
-        received += bytes.length
-        progress(Math.round((100 * received) / output.length))
-        return
-      } catch (e) {
-        if (attempt === 3 || signal.aborted) throw e
+        if (!response.ok) throw Error('Missing model part')
+        const bytes = new Uint8Array(await response.arrayBuffer())
+        if (!bytes.length) throw Error('Empty model part')
+        return bytes
+      } catch (error) {
+        if (signal.aborted || attempt === 3) throw error
       }
     }
   }
-  next = step
-  await chunk(0)
+  const first = await part(0)
+  const count = first[0]
+  if (!count || count > 160 || first[1] !== 31 || first[2] !== 139)
+    throw Error('Invalid transfer header')
+  const pieces = [first.subarray(1)]
+  let next = 1,
+    received = 1
+  progress(Math.floor(100 / count))
   async function consume() {
-    while (next < output.length) {
-      const pos = next
-      next += step
-      await chunk(pos)
+    while (next < count) {
+      const i = next++
+      pieces[i] = await part(i)
+      progress(Math.floor((100 * ++received) / count))
     }
   }
-  await Promise.all(Array.from({ length: 5 }, consume))
-  return output.buffer
+  await Promise.all(Array.from({ length: 6 }, consume))
+  const plain = new Blob(pieces).stream().pipeThrough(new DecompressionStream('gzip'))
+  return new Response(plain).arrayBuffer()
 }

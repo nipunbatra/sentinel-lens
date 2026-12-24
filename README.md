@@ -48,7 +48,7 @@ All output layers have the same grid. Comparing either four-band network with th
 
 ### Larger model costs
 
-Both new networks have about 34 MB of weights each. Downloads use concurrent byte ranges, then the browser caches each complete model when possible. Only one of the two large sessions is kept in worker memory. Use WebGPU where possible. In one test on the development Mac, running six tiles took about half a second per model with WebGPU and roughly 70 seconds with single-threaded WASM. This excludes startup and network time. Actual latency depends on the browser and hardware. The faster networks remain available for comparison.
+Both new networks have about 34 MB of weights each. The Vite build splits gzip-compressed inference files into 512 KiB parts. The browser fetches up to six at once, retries interrupted transfers and caches the assembled models when possible. Only one of the two large sessions is kept in worker memory. Use WebGPU where possible. In one test on the development Mac, running six tiles took about half a second per model with WebGPU and roughly 70 seconds with single-threaded WASM. This excludes startup and network time. Actual latency depends on the browser and hardware. The faster networks remain available for comparison.
 
 The two large networks use six overlapping 128 × 128 inputs. Each keeps a 96 × 96 core with at least 16 pixels of context at internal seams. Tiling can affect edge detail. We store convolution weights in float16 and cast to float32 at runtime. In OpenSR GAN we add the low-resolution residual to every corresponding 4 × 4 output block, matching the model’s zero-blur unit-relaxation back-projection before display clipping. This preserves measured means but cannot validate individual details.
 

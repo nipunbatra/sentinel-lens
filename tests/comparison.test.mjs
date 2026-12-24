@@ -75,27 +75,38 @@ test('OpenSR uses RGBN reflectance and back projection preserves the measured bl
     assert.ok(Math.abs(sum / 16 - plane[i]) < 1e-6)
   }
 })
-test('A partial model download retries only the failed request and reassembles in order', async () => {
-  const graph = Uint8Array.from({ length: 4 * 1024 * 1024 + 23 }, (_, i) => i % 241)
-  const log = []
-  let failed = false
+import { gzipSync } from 'node:zlib'
+import { load } from '../src/imagery.js'
+test('The compressed download retries one failed part and reassembles in order', async () => {
+  const data = new TextEncoder().encode('Weights for an inference test'.repeat(4000))
+  const zipped = gzipSync(data)
+  const split = Math.ceil(zipped.length / 5)
+  const calls = [0, 0, 0, 0, 0],
+    log = []
   const result = await downloadGraph(
-    'file',
+    'https://example.org/model?v=1',
     (p) => log.push(p),
     new AbortController().signal,
-    async (_, opts) => {
-      const [a, b] = opts.headers.Range.slice(6).split('-').map(Number)
-      if (a > 0 && !failed) {
-        failed = true
-        throw Error('lost connection')
-      }
-      return new Response(graph.slice(a, b + 1), {
-        status: 206,
-        headers: { 'Content-Range': 'bytes ' + a + '-' + b + '/' + graph.length },
-      })
+    async (url) => {
+      const part = Number(url.pathname.split('.part')[1])
+      calls[part]++
+      if (part === 2 && calls[part] === 1) throw Error('lost connection')
+      const bytes = zipped.subarray(part * split, (part + 1) * split)
+      return new Response(part === 0 ? new Uint8Array([5, ...bytes]) : bytes)
     },
   )
-  assert.deepEqual(new Uint8Array(result), graph)
-  assert.equal(log.length, 5)
+  assert.deepEqual(new Uint8Array(result), data)
+  assert.deepEqual(calls, [1, 1, 2, 1, 1])
   assert.equal(log.at(-1), 100)
+})
+test('An incomplete snapshot is retried before display', async (t) => {
+  let attempts = 0
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(new Uint16Array(++attempts === 1 ? 1 : 4 * N)),
+  )
+  const entry = await load({ id: 'test' }, { item: 'fake' }, new AbortController().signal)
+  assert.equal(attempts, 2)
+  assert.equal(entry.cube.length, 4 * N)
 })
