@@ -30,6 +30,7 @@ import Viewer, { raster } from './Viewer'
 import { W, H, S } from './pixels'
 import ModelPicker, { names } from './ModelPicker'
 import { makePatch, parsePoint, coordinates } from './geo'
+import cases from './cases.json'
 import './style.css'
 
 const ModelGrid = React.lazy(() => import('./ModelGrid'))
@@ -377,6 +378,7 @@ function Observations({ against, close, point, frame, model, site, reference, no
               {[
                 'Building or roof',
                 'Storage tank',
+                'Brick kiln',
                 'Road or bridge',
                 'Field boundary',
                 'Canal or riverbank',
@@ -395,6 +397,7 @@ function Observations({ against, close, point, frame, model, site, reference, no
                 'Possible invented detail',
                 'Missing detail',
                 'Merged objects',
+                'Split one object into several',
                 'Broken edge',
                 'Shifted geometry',
                 'Looks consistent',
@@ -475,7 +478,7 @@ function Workbench({
     showImagery(key)
     if (!key) configure(null)
   }
-  const [focus, setFocus] = useState(guided ? examples[site.id] : null)
+  const [focus, setFocus] = useState(guided ? examples[site.id] : site.focus || null)
   const { frame, dates, pending, message, select, refresh } = useScene(site, guided)
   const [mode, setMode] = useState('split')
   const [reference, compare] = useState(guided)
@@ -664,6 +667,14 @@ function Workbench({
           <div>
             <h3>{site.target}</h3>
             <p>{reference && frame?.date === '2018-02-03' ? examples[site.id].caption : site.note}</p>
+            {site.id === 'kochi' && (
+              <a className="study-link" href="?lab=tanks">
+                Test eight Sentinel-2 dates ↗
+              </a>
+            )}
+            <a className="study-link" href="./talk/">
+              View case slides ↗
+            </a>
             {hasReference(site) && (
               <button className="example" onClick={inspect}>
                 <Crosshair size={16} />
@@ -698,8 +709,26 @@ function Workbench({
         <div className="sites">
           <div className="sect-title">
             <h2>Study sites</h2>
-            <span>{sites.length} locations</span>
+            <span>{sites.length + cases.length} locations</span>
           </div>
+          <label className="case-menu">
+            <span>{site.study ? site.name : 'Kilns & APERTURE sites'}</span>
+            <CaretDown />
+            <select
+              aria-label="Research examples"
+              value={site.study ? site.id : ''}
+              onChange={(e) => choose(cases.find((c) => c.id === e.target.value))}
+            >
+              <option value="" disabled>
+                Archived comparison sites
+              </option>
+              {cases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.state}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="site-list">
             {sites.map((s) => (
               <button key={s.id} aria-pressed={s === site} onClick={() => choose(s)}>
@@ -710,7 +739,7 @@ function Workbench({
                     {s.state} · {s.type}
                   </small>
                 </span>
-                {s === site && <Check size={17} weight="bold" />}
+                {s.id === site.id && <Check size={17} weight="bold" />}
               </button>
             ))}
           </div>
@@ -781,6 +810,7 @@ function App({ sites }) {
   const [site, setSite] = useState(
     () =>
       initialPatch ||
+      cases.find((c) => c.id === location.hash.slice(1)) ||
       sites.find((s) => s.id === location.hash.slice(1)) ||
       sites.find((s) => preset && examples[s.id]?.id === preset) ||
       sites[0],
@@ -856,6 +886,9 @@ function App({ sites }) {
             Sentinel Lens<span>Super-resolution explorer</span>
           </div>
           <nav>
+            <a className="tank-link" href="?lab=tanks">
+              Tank study
+            </a>
             <button className="map-launch" onClick={openMap}>
               <MapTrifold size={18} />
               Pick on map
@@ -908,13 +941,22 @@ function App({ sites }) {
   )
 }
 const root = createRoot(document.querySelector('#root'))
-fetch('./scenes/index.json')
-  .then((r) => r.json())
-  .then((sites) => root.render(<App sites={sites} />))
-  .catch(() =>
-    root.render(
-      <button className="primary" onClick={() => location.reload()}>
-        Site list unavailable · Retry
-      </button>,
-    ),
+if (params.get('lab') === 'tanks') {
+  const Study = React.lazy(() => import('./TankStudy'))
+  document.title = 'Kochi tank study · Sentinel Lens'
+  root.render(
+    <React.Suspense fallback={<div className="map-wait">Opening study…</div>}>
+      <Study />
+    </React.Suspense>,
   )
+} else
+  fetch('./scenes/index.json')
+    .then((r) => r.json())
+    .then((sites) => root.render(<App sites={sites} />))
+    .catch(() =>
+      root.render(
+        <button className="primary" onClick={() => location.reload()}>
+          Site list unavailable · Retry
+        </button>,
+      ),
+    )

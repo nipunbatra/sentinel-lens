@@ -114,7 +114,7 @@ def pack(net, name, sample):
     with torch.inference_mode():
         expected = net(sample).numpy()
     actual = session.run(None, {"image": sample.numpy()})[0]
-    assert actual.shape == (1, sample.shape[1], 512, 512)
+    assert actual.shape == expected.shape
     err = np.abs(expected - actual)
     print(name, "MAE", err.mean(), "max error", err.max(), flush=True)
     assert np.isfinite(actual).all() and err.mean() < 0.003

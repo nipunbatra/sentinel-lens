@@ -2,6 +2,7 @@
 import { readFile, stat, writeFile, mkdir } from 'node:fs/promises'
 import { load, withNir, itemUrl } from '../src/imagery.js'
 const sites = JSON.parse(await readFile('public/scenes/index.json', 'utf8'))
+sites.push(...JSON.parse(await readFile('src/cases.json', 'utf8')))
 for (const site of sites) {
   const base = 'public/scenes/' + site.id + '/'
   await mkdir(base, { recursive: true })

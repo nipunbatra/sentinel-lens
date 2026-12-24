@@ -1,0 +1,380 @@
+[
+  {
+    "id": "kiln0",
+    "lat": 25.6628,
+    "lon": 84.9613,
+    "epsg": 32645,
+    "west": 293920,
+    "north": 2840880,
+    "name": "Brick kilns",
+    "state": "Bihar",
+    "type": "Brick kilns",
+    "target": "Can you separate neighboring yards along the river?",
+    "note": "SentinelKilnDB validation chip 25.6628_84.9613.png. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "SentinelKilnDB",
+    "study": "https://huggingface.co/datasets/SustainabilityLabIITGN/SentinelKilnDB",
+    "focus": {
+      "x": 0.517361,
+      "y": 0.609375,
+      "z": 2.65
+    },
+    "dates": [
+      {
+        "date": "2024-02-29",
+        "item": "S2B_T45RTJ_20240229T051052_L2A",
+        "cloud": 0.08
+      }
+    ]
+  },
+  {
+    "id": "kiln1",
+    "lat": 22.6415,
+    "lon": 88.9254,
+    "epsg": 32645,
+    "west": 696420,
+    "north": 2506080,
+    "name": "Brick kilns",
+    "state": "West Bengal",
+    "type": "Brick kilns",
+    "target": "Compare the outlines of the yards along the riverbank.",
+    "note": "SentinelKilnDB validation chip 22.6415_88.9254.png. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "SentinelKilnDB",
+    "study": "https://huggingface.co/datasets/SustainabilityLabIITGN/SentinelKilnDB",
+    "focus": {
+      "x": 0.559028,
+      "y": 0.557292,
+      "z": 2.45
+    },
+    "dates": [
+      {
+        "date": "2024-01-04",
+        "item": "S2B_T45QXF_20240104T044801_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "kiln2",
+    "lat": 29.3467,
+    "lon": 77.325,
+    "epsg": 32643,
+    "west": 724280,
+    "north": 3249600,
+    "name": "Brick kilns",
+    "state": "Uttar Pradesh",
+    "type": "Brick kilns",
+    "target": "Look for small yards among field boundaries.",
+    "note": "SentinelKilnDB validation chip 29.3467_77.3250.png. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "SentinelKilnDB",
+    "study": "https://huggingface.co/datasets/SustainabilityLabIITGN/SentinelKilnDB",
+    "focus": {
+      "x": 0.503472,
+      "y": 0.557292,
+      "z": 2.35
+    },
+    "dates": [
+      {
+        "date": "2023-12-05",
+        "item": "S2A_T43RGN_20231205T053206_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "kiln3",
+    "lat": 23.7962,
+    "lon": 90.3144,
+    "epsg": 32646,
+    "west": 224900,
+    "north": 2635220,
+    "name": "Brick kilns",
+    "state": "Bangladesh",
+    "type": "Brick kilns",
+    "target": "Do bright structures stay separate from the surrounding dark ponds?",
+    "note": "SentinelKilnDB validation chip 23.7962_90.3144.png. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "SentinelKilnDB",
+    "study": "https://huggingface.co/datasets/SustainabilityLabIITGN/SentinelKilnDB",
+    "focus": {
+      "x": 0.513889,
+      "y": 0.484375,
+      "z": 2.05
+    },
+    "dates": [
+      {
+        "date": "2023-12-17",
+        "item": "S2A_T46QBM_20231217T043740_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc48",
+    "lat": 9.9787,
+    "lon": 76.2261,
+    "epsg": 32643,
+    "west": 632960,
+    "north": 1104260,
+    "name": "LNG terminal",
+    "state": "Kochi",
+    "type": "LNG terminal",
+    "target": "Inspect the two bright round roofs near the shoreline.",
+    "note": "APERTURE SiFC site, data row 49. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.458333,
+      "y": 0.583333,
+      "z": 3.75
+    },
+    "dates": [
+      {
+        "date": "2026-02-19",
+        "item": "S2C_T43PFM_20260219T052722_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc188",
+    "lat": 28.60404,
+    "lon": 77.325318,
+    "epsg": 32643,
+    "west": 725940,
+    "north": 3167280,
+    "name": "Wastewater",
+    "state": "India",
+    "type": "Sewage treatment plant",
+    "target": "Compare the spacing and shape of four dark basins.",
+    "note": "APERTURE SiFC site, data row 189. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.576389,
+      "y": 0.5625,
+      "z": 4.1
+    },
+    "dates": [
+      {
+        "date": "2026-03-06",
+        "item": "S2A_T43RGM_20260306T053952_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc415",
+    "lat": 40.590188,
+    "lon": -73.933138,
+    "epsg": 32618,
+    "west": 588840,
+    "north": 4494780,
+    "name": "Wastewater",
+    "state": "USA",
+    "type": "Sewage treatment plant",
+    "target": "Look for parallel treatment basins in a dense urban patch.",
+    "note": "APERTURE SiFC site, data row 416. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.524306,
+      "y": 0.640625,
+      "z": 3.1
+    },
+    "dates": [
+      {
+        "date": "2026-06-03",
+        "item": "S2B_T18TWL_20260603T155531_L2A",
+        "cloud": 0.13
+      }
+    ]
+  },
+  {
+    "id": "sifc754",
+    "lat": 28.132629,
+    "lon": 112.958321,
+    "epsg": 32649,
+    "west": 690900,
+    "north": 3114400,
+    "name": "Wastewater",
+    "state": "China",
+    "type": "Sewage treatment plant",
+    "target": "Check whether roads and basins along the river remain distinct.",
+    "note": "APERTURE SiFC site, data row 755. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.493056,
+      "y": 0.546875,
+      "z": 2.8
+    },
+    "dates": [
+      {
+        "date": "2026-01-11",
+        "item": "S2C_T49RFM_20260111T031832_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc87",
+    "lat": 21.080546,
+    "lon": 77.899761,
+    "epsg": 32643,
+    "west": 799860,
+    "north": 2334760,
+    "name": "Power plant",
+    "state": "India",
+    "type": "Power plant",
+    "target": "Compare the large roof with smaller repeated structures.",
+    "note": "APERTURE SiFC site, data row 88. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.541667,
+      "y": 0.552083,
+      "z": 2.45
+    },
+    "dates": [
+      {
+        "date": "2026-01-15",
+        "item": "S2B_T43QGD_20260115T052443_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc0",
+    "lat": 22.21446,
+    "lon": 84.87262,
+    "epsg": 32645,
+    "west": 279260,
+    "north": 2459060,
+    "name": "Iron & steel",
+    "state": "India",
+    "type": "Iron and steel plant",
+    "target": "Compare linear structures and roof edges.",
+    "note": "APERTURE SiFC site, data row 1. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 2.2
+    },
+    "dates": [
+      {
+        "date": "2026-02-15",
+        "item": "S2A_T45QTE_20260215T050154_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc303",
+    "lat": 29.985278,
+    "lon": -90.392778,
+    "epsg": 32615,
+    "west": 750100,
+    "north": 3320980,
+    "name": "Oil refinery",
+    "state": "USA",
+    "type": "Oil refinery",
+    "target": "Compare vessel shapes among industrial roofs.",
+    "note": "APERTURE SiFC site, data row 304. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.409722,
+      "y": 0.135417,
+      "z": 3.1
+    },
+    "dates": [
+      {
+        "date": "2026-03-22",
+        "item": "S2C_T15RYP_20260322T164046_L2A",
+        "cloud": 1.47
+      }
+    ]
+  },
+  {
+    "id": "sifc238",
+    "lat": 27.8112,
+    "lon": -97.3985,
+    "epsg": 32614,
+    "west": 656300,
+    "north": 3078280,
+    "name": "LNG terminal",
+    "state": "USA",
+    "type": "LNG terminal",
+    "target": "Check how the boundary between land and water is resolved.",
+    "note": "APERTURE SiFC site, data row 239. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 1.8
+    },
+    "dates": [
+      {
+        "date": "2026-03-13",
+        "item": "S2A_T14RPR_20260313T171209_L2A",
+        "cloud": 0.03
+      }
+    ]
+  },
+  {
+    "id": "sifc251",
+    "lat": 40.2263,
+    "lon": -75.5876,
+    "epsg": 32618,
+    "west": 448560,
+    "north": 4454000,
+    "name": "Power plant",
+    "state": "USA",
+    "type": "Nuclear power plant",
+    "target": "Check the outlines of cooling structures.",
+    "note": "APERTURE SiFC site, data row 252. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 1.6
+    },
+    "dates": [
+      {
+        "date": "2026-05-04",
+        "item": "S2B_T18TVK_20260504T155333_L2A",
+        "cloud": 0.0
+      }
+    ]
+  },
+  {
+    "id": "sifc189",
+    "lat": 12.939611,
+    "lon": 77.659264,
+    "epsg": 32643,
+    "west": 787100,
+    "north": 1432920,
+    "name": "Wastewater",
+    "state": "Bengaluru",
+    "type": "Sewage treatment plant",
+    "target": "Inspect treatment plant geometry.",
+    "note": "APERTURE SiFC site, data row 190. Independent Sentinel-2 acquisition. Use the refresh button to search for newer passes.",
+    "credit": "APERTURE · SiFC",
+    "study": "https://github.com/rishabh-mondal/aperture/blob/main/SiFC%20data/sifc_dataset.csv",
+    "focus": {
+      "x": 0.503472,
+      "y": 0.46875,
+      "z": 3.1
+    },
+    "dates": [
+      {
+        "date": "2026-02-01",
+        "item": "S2B_T43PGQ_20260201T051504_L2A",
+        "cloud": 0.0
+      }
+    ]
+  }
+]

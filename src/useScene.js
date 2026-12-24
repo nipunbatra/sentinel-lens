@@ -36,6 +36,16 @@ export function useScene(site, guided) {
             }
           })
           .catch(() => {})
+    // Published examples open on their cited acquisition. Refresh opts in to a new search.
+    if (site.study && !revision) {
+      setPending('Opening study snapshot')
+      preview.then(() => {
+        if (signal.aborted) return
+        if (!saved) setMessage('Study image unavailable. Refresh to check the live catalog.')
+        setPending('')
+      })
+      return () => active.current?.abort()
+    }
     async function refresh() {
       try {
         const recent = await catalog(site, AbortSignal.any([signal, AbortSignal.timeout(18000)]))
@@ -146,7 +156,7 @@ const results = new Map()
 
 // One worker owns the ONNX sessions. Schedule only one outstanding request,
 // regardless of how many layers the current view needs.
-function infer(model, cube, signal, stage) {
+export function infer(model, cube, signal, stage, mode) {
   if (!worker) worker = new Worker(new URL('./inference.worker.js', import.meta.url), { type: 'module' })
   const current = worker,
     id = ++seq
@@ -183,6 +193,7 @@ function infer(model, cube, signal, stage) {
     current.postMessage({
       base: new URL('.', document.baseURI).href,
       cube,
+      mode,
       model,
       id,
       cpu: new URLSearchParams(location.search).get('engine') === 'wasm',

@@ -602,6 +602,13 @@ export default function ModelGrid({
           })}
         </div>
         <div className="grid-foot">
+          {site.study && <a href="./talk/">Case slides ↗</a>}
+          {site.study && (
+            <a href={site.study} target="_blank" rel="noreferrer">
+              {site.credit} ↗
+            </a>
+          )}
+          {site.id === 'kochi' && <a href="?lab=tanks">Eight-date tank study ↗</a>}
           <span title={coordinates(site)}>
             {frame?.live ? 'Live S3' : frame ? 'Snapshot' : 'Sentinel-2'} · Copernicus Sentinel data
           </span>

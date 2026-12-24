@@ -1,4 +1,5 @@
 import { downloadGraph } from './weights.js'
+import { SIDE, OUT, frames, studyInput, rgba } from './tanks'
 import { tiled, tileSize } from './tiles.js'
 import { W, H, S, usesNir, isLarge, inputFor, render } from './pixels'
 import gpuWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
@@ -53,12 +54,13 @@ async function backend(cpu) {
 async function predict({ model, base, cpu }, input) {
   try {
     const { ort, gpu } = await backend(cpu || forceCPU)
+    const trial = frames[model]
     const id = model + (gpu ? 'gpu' : 'cpu')
     if (!sessions.has(id)) {
-      if (isLarge(model)) {
-        report('Loading 34 MB')
+      if (trial || isLarge(model)) {
+        report(model === 'highres8' ? 'Loading 3 MB' : 'Loading 34 MB')
         for (const [key, session] of sessions) {
-          if (key.startsWith('opensr') || key.startsWith('plus')) {
+          if (trial || key.startsWith('opensr') || key.startsWith('plus')) {
             await session.release()
             sessions.delete(key)
           }
@@ -75,7 +77,7 @@ async function predict({ model, base, cpu }, input) {
     const provider = gpu ? 'WebGPU' : 'WASM'
     report('Running on ' + provider)
     const start = performance.now()
-    const channels = usesNir(model) ? 4 : 3
+    const channels = trial ? 3 * trial : usesNir(model) ? 4 : 3
     const session = sessions.get(id)
     async function run(data, w, h) {
       const image = new ort.Tensor('float32', data, [1, channels, h, w])
@@ -83,23 +85,26 @@ async function predict({ model, base, cpu }, input) {
       try {
         const output = await session.run({ [session.inputNames[0]]: image })
         sr = output[session.outputNames[0]]
-        if (sr.dims.join() !== [1, channels, h * S, w * S].join()) throw Error('Unexpected model output')
+        if (sr.dims.join() !== [1, trial ? 3 : channels, h * S, w * S].join())
+          throw Error('Unexpected model output')
         return sr.data.slice()
       } finally {
         image.dispose()
         sr?.dispose()
       }
     }
-    const result = isLarge(model)
-      ? await tiled(input, channels, async (tile, step) => {
-          if (queued || cancelled === jobId) throw Error('Superseded')
-          report(provider + ' · tile ' + step + '/6')
-          const part = await run(tile, tileSize, tileSize)
-          await new Promise((resolve) => setTimeout(resolve, 0))
-          return part
-        })
-      : await run(input, W, H)
-    const pixels = render(input, model, result)
+    const result = trial
+      ? await run(input, SIDE, SIDE)
+      : isLarge(model)
+        ? await tiled(input, channels, async (tile, step) => {
+            if (queued || cancelled === jobId) throw Error('Superseded')
+            report(provider + ' · tile ' + step + '/6')
+            const part = await run(tile, tileSize, tileSize)
+            await new Promise((resolve) => setTimeout(resolve, 0))
+            return part
+          })
+        : await run(input, W, H)
+    const pixels = trial ? rgba(result, OUT) : render(input, model, result)
     if (!pixels.some((v, i) => i % 4 !== 3 && v > 0)) throw Error('Invalid output')
     return { pixels, provider, ms: Math.round(performance.now() - start) }
   } catch (e) {
@@ -131,7 +136,9 @@ onmessage = async ({ data }) => {
     jobId = job.id
     queued = null
     try {
-      const input = inputFor(job.cube, job.model)
+      const input = frames[job.model]
+        ? studyInput(job.cube, job.model, job.mode)
+        : inputFor(job.cube, job.model)
       const result =
         job.model === 'bicubic'
           ? { pixels: render(input, job.model), provider: 'Bicubic' }
