@@ -4,7 +4,7 @@ import {
   ArrowsLeftRight,
   X,
   CaretDown,
-  CalendarDots,
+  DownloadSimple,
   GlobeHemisphereWest,
   Plus,
   Minus,
@@ -25,7 +25,7 @@ import { cameraView, navigate, startCamera, layerMatrix, mapFrame } from './grid
 import MapLayer from './MapLayer'
 import './grid.css'
 
-const panels = ['original', 'reference', 'sen2sr', 'opensr', 'quick', 'srnet', 'rgb', 'plus']
+const panels = ['reference', 'original', 'sen2sr', 'opensr', 'quick', 'srnet', 'rgb', 'plus']
 const title = { ...names, original: 'Sentinel-2', reference: 'Reference' }
 
 function Archive({ site, view }) {
@@ -134,7 +134,12 @@ function useGestures(stage, view, move, reset) {
     return () => el.removeEventListener('wheel', wheel)
   }, [stage, move])
   function key(e) {
-    const steps = { ArrowLeft: [45, 0], ArrowRight: [-45, 0], ArrowUp: [0, 45], ArrowDown: [0, -45] }
+    const steps = {
+      ArrowLeft: [45, 0],
+      ArrowRight: [-45, 0],
+      ArrowUp: [0, 45],
+      ArrowDown: [0, -45],
+    }
     if (steps[e.key]) move(navigate(view, 1, 0, 0, ...steps[e.key]))
     else if (['+', '=', '-'].includes(e.key)) move(navigate(view, e.key === '-' ? 1 / 1.5 : 1.5))
     else if (e.key === '0' || e.key === 'Home') reset()
@@ -197,16 +202,19 @@ function Divider({ pos, slide }) {
 export default function ModelGrid({
   site,
   frame,
-  dates,
-  select,
+  timeline,
+  sites,
+  cases,
+  choose,
+  against,
+  setAgainst,
+  save,
   pending,
   message,
-  refresh,
   outputs,
   retry,
   source,
   change,
-  close,
   custom,
   configure,
   focus,
@@ -217,14 +225,23 @@ export default function ModelGrid({
   setModel,
   openMap,
 }) {
-  const root = useRef(),
-    stage = useRef(),
+  const stage = useRef(),
     sample = useRef()
-  const [baseline, include] = useState(false)
+  const [baseline, include] = useState(model === 'bicubic')
   const [cursor, track] = useState(true)
   const [size, resize] = useState([0, 0])
   const [pos, slide] = useState(50)
-  const [pair, compare] = useState('prediction')
+  const [preset, compare] = useState(() => {
+    const key = new URLSearchParams(location.search).get('pair')
+    return ['raw', 'sentinel'].includes(key) ? key : 'prediction'
+  })
+  const pair = against ? 'models' : preset
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (layout === 'swipe' && pair !== 'prediction' && !against) url.searchParams.set('pair', pair)
+    else url.searchParams.delete('pair')
+    history.replaceState(null, '', url)
+  }, [layout, pair, against])
   const reg = useMemo(() => registration(site), [site])
   const [camera, move] = useState(() => site.camera || startCamera(reg, focus))
   const view = useMemo(
@@ -240,15 +257,14 @@ export default function ModelGrid({
       ? [...panels, 'bicubic']
       : panels
     : swipe
-      ? ['swipe']
+      ? [pair === 'raw' ? model : pair === 'prediction' ? 'original' : 'reference', 'swipe']
       : ['reference', 'original', model]
-  const models = all ? ids.slice(2) : [model]
+  const models = all ? ids.slice(2) : swipe && against ? [against, model] : [model]
   const done = models.filter((m) => outputs[m]?.pixels).length
   const failed = models.some((m) => outputs[m]?.error)
   const ready = done === models.length
   const form = source === 'xyz' && !custom
-  const [requested, want] = useState('')
-  const left = pair === 'sentinel' ? 'original' : 'reference',
+  const left = against || (pair === 'sentinel' ? 'original' : 'reference'),
     right = pair === 'raw' ? 'original' : model
   const [spots, changeSpot] = useState(null)
   const active = spots?.frame === frame ? spots : null
@@ -259,20 +275,13 @@ export default function ModelGrid({
     changeSpot({ frame, list, index })
   }
   useLayoutEffect(() => {
-    root.current.showModal()
-    root.current.focus({ preventScroll: true })
-  }, [])
-  useLayoutEffect(() => {
     const el = sample.current
     const measure = () => resize([el.clientWidth, el.clientHeight])
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     measure()
     return () => observer.disconnect()
-  }, [layout])
-  useEffect(() => {
-    if (!pending) want('')
-  }, [pending, frame])
+  }, [layout, ids[0]])
   function renderLayer(id) {
     if (!size[0]) return null
     if (id === 'reference')
@@ -288,7 +297,10 @@ export default function ModelGrid({
       <Raster
         pixels={layer.pixels}
         scale={scale}
-        style={{ transform: layerMatrix(view, scale), imageRendering: original ? 'pixelated' : 'auto' }}
+        style={{
+          transform: layerMatrix(view, scale),
+          imageRendering: original ? 'pixelated' : 'auto',
+        }}
       />
     ) : (
       <div className="cell-status" role="status">
@@ -312,38 +324,73 @@ export default function ModelGrid({
   const scale = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000]
     .filter((m) => m / metersPerPixel <= Math.min(88, view.w * 0.42))
     .at(-1)
+  const referenceMenu = (
+    <label className="grid-select source-select">
+      <GlobeHemisphereWest size={16} /> {labels[source]} <CaretDown size={13} />
+      <select
+        aria-label="High-resolution reference"
+        value={source}
+        onChange={(e) => change(e.target.value)}
+      >
+        {hasReference(site) && <option value="archive">DigitalGlobe · 1 Feb 2018</option>}
+        <option value="world">World Imagery · Esri embed</option>
+        <option value="open">OpenAerialMap · XYZ</option>
+        <option value="xyz">Custom XYZ…</option>
+      </select>
+    </label>
+  )
+  const modelMenu = (
+    <label className="grid-select model-select">
+      {names[model]} <CaretDown size={13} />
+      <select
+        aria-label="Super-resolution model"
+        value={model}
+        onChange={(e) => setModel(e.target.value)}
+      >
+        <ModelOptions />
+      </select>
+    </label>
+  )
   return (
-    <dialog
-      className="grid-dialog"
-      ref={root}
-      aria-label="Compare imagery"
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === root.current) close()
-      }}
-    >
+    <section className="grid-dialog" aria-label="Compare imagery">
       <div>
         <div className="grid-bar">
-          <button
-            className="grid-title"
-            title={coordinates(site) + ' · Select another patch here'}
-            aria-label="Change patch"
-            onClick={() => openMap(current)}
-          >
-            <MapTrifold weight="duotone" size={25} />
-            <span>
-              <b>
-                {site.custom
-                  ? site.name === 'Map patch'
-                    ? site.lat.toFixed(3) + ', ' + site.lon.toFixed(3)
-                    : site.name
-                  : site.name + ', ' + site.state}
-              </b>
-              <small>Change patch</small>
-            </span>
-          </button>
+          <div className="grid-title">
+            <button
+              aria-label="Change patch on map"
+              onClick={() => openMap(current)}
+              title="Recenter map here"
+            >
+              <MapTrifold weight="duotone" size={25} />
+            </button>
+            <label className="grid-site">
+              <b>{site.custom ? site.name : site.name + ', ' + site.state}</b>
+              <CaretDown size={15} />
+              <select
+                aria-label="Study site"
+                value={site.id}
+                onChange={(e) => choose([...sites, ...cases].find((s) => s.id === e.target.value))}
+              >
+                {site.custom && <option value={site.id}>{coordinates(site)}</option>}
+                <optgroup label="Study sites">
+                  {sites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {s.type}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Kilns and APERTURE">
+                  {cases.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {s.state}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+          </div>
           <div className="grid-tabs">
-            {Object.entries({ three: 'Three-up', all: 'All models', swipe: 'Swipe' }).map(
+            {Object.entries({ three: 'Compare', all: 'All models', swipe: 'Swipe' }).map(
               ([mode, name]) => (
                 <button key={mode} aria-pressed={layout === mode} onClick={() => setLayout(mode)}>
                   {name}
@@ -389,126 +436,103 @@ export default function ModelGrid({
               <Crosshair />
             </button>
           </div>
-          <button className="icon grid-exit" aria-label="Close grid" onClick={close}>
-            <X />
-          </button>
-        </div>
-        <div className="grid-info">
-          <label className="grid-select">
-            <GlobeHemisphereWest size={17} />
-            {labels[source]}
-            <CaretDown size={13} />
-            <select aria-label="Grid reference" value={source} onChange={(e) => change(e.target.value)}>
-              {hasReference(site) && <option value="archive">DigitalGlobe · 1 Feb 2018</option>}
-              <option value="world">World Imagery · Esri embed</option>
-              <option value="open">OpenAerialMap · XYZ</option>
-              <option value="xyz">Custom XYZ…</option>
-            </select>
-          </label>
-          <label className="grid-select">
-            <CalendarDots size={17} />
-            {frame ? day(frame.date) : dates.length ? 'Choose date' : 'Acquisition'}
-            <CaretDown size={13} />
-            <select
-              aria-label="Grid acquisition date"
-              disabled={!dates.length}
-              value={frame?.date || ''}
-              onChange={(e) => {
-                const d = dates.find((v) => v.date === e.target.value)
-                if (d) {
-                  want(d.date)
-                  select(d)
-                }
-              }}
-            >
-              {!frame && (
-                <option value="" disabled>
-                  Choose date
-                </option>
-              )}
-              {dates.map((d) => (
-                <option key={d.item} value={d.date}>
-                  {day(d.date)} · {d.assets ? Math.round(d.tileCloud) + '% tile cloud' : 'Snapshot'}
-                </option>
-              ))}
-            </select>
-          </label>
-          {all ? (
-            <label className="baseline">
-              <input type="checkbox" checked={baseline} onChange={(e) => include(e.target.checked)} />
-              Bicubic
-            </label>
-          ) : (
-            <label className="grid-select model-select">
-              {names[model]}
-              <CaretDown size={13} />
-              <select
-                aria-label="Grid model"
-                value={model}
-                onChange={(e) => {
-                  setModel(e.target.value)
-                  if (pair === 'raw') compare('prediction')
-                }}
-              >
-                <ModelOptions />
-              </select>
-            </label>
-          )}
-          {swipe && (
-            <label className="grid-select">
-              {pair === 'prediction' ? 'Ref ↔ Model' : pair === 'raw' ? 'Ref ↔ S2' : 'S2 ↔ Model'}
-              <CaretDown size={13} />
-              <select aria-label="Swipe pair" value={pair} onChange={(e) => compare(e.target.value)}>
-                <option value="prediction">
-                  {labels[source]} ↔ {names[model]}
-                </option>
-                <option value="sentinel">Sentinel-2 ↔ {names[model]}</option>
-                <option value="raw">{labels[source]} ↔ Sentinel-2</option>
-              </select>
-            </label>
-          )}
-          {all && (
+          {!all && (
             <button
-              className="grid-find"
-              disabled={!ready || active?.list.length === 0}
-              title="Visit 160 m squares with the largest differences in predicted detail. This does not measure accuracy."
-              onClick={find}
+              className="tool save"
+              disabled={!outputs[model]?.pixels}
+              onClick={save}
+              title="Download model output"
+              aria-label="Download 4× PNG"
             >
-              {active
-                ? active.list.length
-                  ? 'Next difference · ' + (active.index + 1) + '/' + active.list.length
-                  : 'No differences'
-                : 'Find differences'}
+              <DownloadSimple size={18} />
             </button>
           )}
-          <span className="grid-help">
-            <LinkSimple size={16} />
-            Linked zoom &amp; pan
-          </span>
-          <span role="status" className="grid-progress">
-            <i className={ready ? 'ok' : failed ? '' : 'loading'} />
-            {all
-              ? done + ' / ' + models.length + ' ready'
-              : ready
-                ? outputs[model].provider
-                : failed
-                  ? 'Failed'
-                  : frame
-                    ? 'Running'
-                    : 'Waiting'}
-          </span>
         </div>
-        {(pending || message || frame?.cloud > 2 || (!frame && !pending)) && (
-          <div role="status" className="grid-notice">
-            {pending
-              ? (requested ? 'Loading ' + day(requested) + ' · ' : '') + pending
-              : message || (!frame ? 'No image available.' : 'Cloud or shadow may obscure this patch.')}
-            {!pending && !frame && (
-              <button onClick={refresh}>
-                <ArrowClockwise />
-                Retry
+        {(all || swipe) && (
+          <div className="grid-info">
+            {all ? (
+              <label className="baseline">
+                <input
+                  type="checkbox"
+                  checked={baseline}
+                  onChange={(e) => include(e.target.checked)}
+                />
+                Bicubic
+              </label>
+            ) : (
+              <>
+                {modelMenu}
+                {left === 'reference' && referenceMenu}
+              </>
+            )}
+            {swipe && (
+              <label className="grid-select">
+                {pair === 'models'
+                  ? names[against] + ' ↔ Model'
+                  : pair === 'prediction'
+                    ? 'Ref ↔ Model'
+                    : pair === 'raw'
+                      ? 'Ref ↔ S2'
+                      : 'S2 ↔ Model'}
+                <CaretDown size={13} />
+                <select
+                  aria-label="Swipe pair"
+                  value={against || pair}
+                  onChange={(e) => {
+                    const key = e.target.value
+                    if (Object.hasOwn(names, key)) setAgainst(key)
+                    else {
+                      setAgainst('')
+                      compare(key)
+                    }
+                  }}
+                >
+                  <option value="prediction">
+                    {labels[source]} ↔ {names[model]}
+                  </option>
+                  <option value="sentinel">Sentinel-2 ↔ {names[model]}</option>
+                  <option value="raw">{labels[source]} ↔ Sentinel-2</option>
+                  <ModelOptions exclude={model} />
+                </select>
+              </label>
+            )}
+            {all && (
+              <button
+                className="grid-find"
+                disabled={!ready || active?.list.length === 0}
+                title="Visit 160 m squares with the largest differences in predicted detail. This does not measure accuracy."
+                onClick={find}
+              >
+                {active
+                  ? active.list.length
+                    ? 'Next difference · ' + (active.index + 1) + '/' + active.list.length
+                    : 'No differences'
+                  : 'Find differences'}
               </button>
             )}
+            <span className="grid-help">
+              <LinkSimple size={16} />
+              Linked zoom &amp; pan
+            </span>
+            <span role="status" className="grid-progress">
+              <i className={ready ? 'ok' : failed ? '' : 'loading'} />
+              {all
+                ? done + ' / ' + models.length + ' ready'
+                : ready
+                  ? outputs[model].provider
+                  : failed
+                    ? 'Failed'
+                    : frame
+                      ? 'Running'
+                      : 'Waiting'}
+            </span>
+          </div>
+        )}
+        {(pending || message || frame?.cloud > 2 || !frame) && (
+          <div role="status" className="grid-notice">
+            {pending ||
+              message ||
+              (!frame ? 'No image available.' : 'Cloud or shadow may obscure this patch.')}
           </div>
         )}
         <div
@@ -521,29 +545,30 @@ export default function ModelGrid({
           ref={stage}
         >
           {ids.map((id, index) => {
-            const original = id === 'original',
+            const sliding = id === 'swipe',
+              original = id === 'original',
               ref = id === 'reference'
             const detail = original
               ? '10 m'
               : ref
                 ? source === 'archive'
-                  ? '1 Feb 2018'
-                  : 'Reference'
+                  ? '1 m'
+                  : 'High-res'
                 : id === 'bicubic'
                   ? 'Baseline'
                   : usesNir(id)
                     ? 'RGB + NIR'
                     : 'RGB'
-            const embedded = (ref || (swipe && left === 'reference')) && source === 'world'
+            const embedded = (ref || (sliding && left === 'reference')) && source === 'world'
             return (
               <section
                 key={id}
                 className="grid-cell"
                 data-layer={id}
-                aria-label={swipe ? 'Swipe comparison' : label(id)}
+                aria-label={sliding ? 'Swipe comparison' : label(id)}
               >
                 <div className="cell-heading">
-                  {swipe ? (
+                  {sliding ? (
                     <>
                       <strong>{label(left)}</strong>
                       <ArrowsLeftRight />
@@ -551,9 +576,13 @@ export default function ModelGrid({
                     </>
                   ) : (
                     <>
-                      {all && !original && !ref ? (
+                      {ref ? (
+                        referenceMenu
+                      ) : !all && !swipe && !original ? (
+                        modelMenu
+                      ) : all && !original ? (
                         <button
-                          title={'Inspect ' + title[id] + ' in Three-up'}
+                          title={'Inspect ' + title[id] + ' in Compare'}
                           onClick={() => {
                             setModel(id)
                             setLayout('three')
@@ -564,17 +593,31 @@ export default function ModelGrid({
                       ) : (
                         <strong>{label(id)}</strong>
                       )}
-                      <span>{detail}</span>
+                      <span>
+                        {original
+                          ? frame
+                            ? day(frame.date) + ' · 10 m'
+                            : '10 m'
+                          : ref
+                            ? source === 'archive'
+                              ? 'High-res · 1 m'
+                              : 'High-res'
+                            : id === 'bicubic'
+                              ? 'Baseline'
+                              : '4× · ' + detail}
+                      </span>
                     </>
                   )}
                 </div>
                 <div className="grid-pane" ref={index === 0 ? sample : null}>
-                  {swipe ? (
+                  {sliding ? (
                     <>
                       {renderLayer(left)}
                       <div
                         className="grid-clip"
-                        style={{ clipPath: 'inset(0 0 ' + (embedded ? '26px' : '0') + ' ' + pos + '%)' }}
+                        style={{
+                          clipPath: 'inset(0 0 ' + (embedded ? '26px' : '0') + ' ' + pos + '%)',
+                        }}
                       >
                         {renderLayer(right)}
                       </div>
@@ -585,13 +628,13 @@ export default function ModelGrid({
                   <div
                     className={'grid-surface' + (embedded ? ' embedded' : '')}
                     role="group"
-                    aria-label={'Pan and zoom ' + (swipe ? 'comparison' : label(id))}
+                    aria-label={'Pan and zoom ' + (sliding ? 'comparison' : label(id))}
                     tabIndex={0}
                     {...gestures}
                   />
                   <span className="target" aria-hidden="true" />
-                  {swipe && <Divider {...{ pos, slide }} />}
-                  {(original || swipe) && scale && (
+                  {sliding && <Divider {...{ pos, slide }} />}
+                  {(original || sliding) && scale && (
                     <div className="grid-scale" style={{ width: scale / metersPerPixel }}>
                       {scale} m
                     </div>
@@ -601,7 +644,14 @@ export default function ModelGrid({
             )
           })}
         </div>
+        {timeline}
         <div className="grid-foot">
+          {!all && !swipe && (
+            <span className="link-status">
+              <LinkSimple size={15} /> Linked zoom &amp; pan{' '}
+              {ready && '· ' + outputs[model].provider}
+            </span>
+          )}
           {site.study && <a href="./talk/">Case slides ↗</a>}
           {site.study && (
             <a href={site.study} target="_blank" rel="noreferrer">
@@ -647,6 +697,6 @@ export default function ModelGrid({
           </div>
         )}
       </div>
-    </dialog>
+    </section>
   )
 }

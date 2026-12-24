@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.940 --> 00:00:04.960
+How many storage tanks can you see in this satellite image of Kochi?
+
+00:00:05.600 --> 00:00:11.180
+In Sentinel Lens, drag the divider to reveal the high resolution photograph.
+
+00:00:11.960 --> 00:00:16.500
+The bright strips break up into rows of individual roofs.
+
+00:00:18.320 --> 00:00:24.000
+Open the grid. Zoom in on one roof, and every panel follows.
+
+00:00:24.550 --> 00:00:28.000
+Now try the detection lab. We gave a vision language model each image separately,
+
+00:00:28.500 --> 00:00:33.000
+and asked it to point to every white, circular tank roof.
+
+00:00:35.600 --> 00:00:40.200
+Compare the points with the reference marks. Which roofs did it miss?
+
+00:00:40.800 --> 00:00:46.000
+Then try the warehouse. There are no tanks here, yet the model finds one.
+
+00:00:46.800 --> 00:00:52.000
+Finally, switch to brick kilns. Does a sharper image help this time?
+
+00:00:52.950 --> 00:00:57.300
+Bring one success and one failure to our next lab meeting.

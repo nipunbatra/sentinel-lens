@@ -1,17 +1,3 @@
-body:has(.grid-dialog[open]) {
-  overflow: hidden;
-}
-dialog.grid-dialog {
-  outline: none;
-  width: min(98vw, 1960px);
-  height: 97dvh;
-  max-width: none;
-  max-height: none;
-  background: #121616;
-  border-color: #363e3c;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
 .grid-dialog > div {
   display: flex;
   flex-direction: column;
@@ -626,5 +612,304 @@ dialog.grid-dialog {
   }
   .baseline {
     padding: 0;
+  }
+}
+
+/* The comparison is the page. A timeline moves every Sentinel layer together. */
+.explorer-head .shell,
+.shell.explorer-shell {
+  width: min(95%, 1850px);
+}
+.explorer-head .shell {
+  height: 60px;
+}
+main.explorer {
+  display: block;
+  padding: 0;
+}
+.explorer .grid-dialog {
+  position: relative;
+  height: calc(100dvh - 62px);
+  min-height: 575px;
+  max-height: 1090px;
+}
+.explorer .grid-dialog > div {
+  padding: 15px 0 10px;
+  gap: 12px;
+}
+.explorer .grid-dialog:has(.with-baseline) {
+  min-height: 735px;
+}
+.explorer .grid-bar {
+  gap: 10px;
+}
+.grid-site {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+  gap: 8px;
+}
+.grid-site select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.grid-site:focus-within {
+  outline: 1px solid var(--highlight);
+}
+.grid-site b {
+  font-size: 21px;
+  letter-spacing: -0.75px;
+}
+.explorer .save {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+}
+.grid-dialog .timeline {
+  margin: 0;
+  min-height: 62px;
+  padding: 8px 14px;
+}
+.explorer .grid-foot .link-status {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #c6d9ad;
+}
+.grid-dialog .cell-heading {
+  height: 44px;
+}
+.cell-heading .grid-select {
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  height: 100%;
+  padding: 0;
+  font-size: 15px;
+  gap: 7px;
+  font-weight: 555;
+}
+.cell-heading .source-select svg:first-child {
+  color: var(--highlight);
+}
+.cell-heading .grid-select:hover {
+  color: var(--highlight);
+}
+.model-matrix.swipe {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.advanced {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  color: #c5cdca;
+  font-size: 14px;
+}
+.advanced summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.advanced-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(28%, 320px);
+  gap: 30px;
+  margin: 25px 0;
+  color: white;
+}
+.explorer .grid-info {
+  border: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.explorer .grid-bar > .save {
+  flex-shrink: 0;
+}
+.explorer .grid-dialog:has(.all) .cell-heading .grid-select {
+  font-size: 13px;
+}
+@media (max-width: 1080px) {
+  .grid-dialog .cell-heading span {
+    font-size: 10px;
+  }
+  .grid-dialog .cell-heading .grid-select {
+    font-size: 13px;
+  }
+  .grid-dialog .cell-heading .grid-select svg:first-child {
+    display: none;
+  }
+  .grid-site b {
+    font-size: 17px;
+  }
+  .explorer .grid-dialog > div {
+    gap: 9px;
+  }
+  .explorer-head nav {
+    gap: 12px;
+  }
+  .explorer-head .brand span {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .advanced-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid-dialog .cell-heading span {
+    font-size: 10px;
+  }
+  .explorer .grid-title {
+    gap: 5px;
+  }
+  .explorer-head nav a[aria-label='GitHub repository'] {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .explorer .grid-dialog {
+    height: auto;
+    min-height: calc(100dvh - 56px);
+    max-height: none;
+  }
+  .explorer .grid-dialog > div {
+    min-height: calc(100dvh - 56px);
+    height: auto;
+    gap: 8px;
+    padding: 9px 0;
+  }
+  .explorer-head .shell {
+    height: 54px;
+  }
+  .explorer .grid-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .explorer .grid-tools {
+    grid-column: 2;
+  }
+  .explorer .grid-tabs {
+    grid-row: 2;
+  }
+  .explorer .save {
+    height: 32px;
+    width: 32px;
+  }
+  .model-matrix.swipe {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    min-height: max(420px, calc(100svh - 343px));
+  }
+  .model-matrix.three {
+    min-height: max(480px, calc(100svh - 303px));
+  }
+  .model-matrix.all {
+    min-height: max(630px, calc(100svh - 350px));
+  }
+  .model-matrix.all.with-baseline {
+    min-height: max(735px, calc(100svh - 350px));
+  }
+  .grid-dialog .cell-heading {
+    height: 30px;
+  }
+  .grid-dialog .cell-heading span {
+    font-size: 11px;
+  }
+  .explorer .grid-foot {
+    justify-content: flex-start;
+  }
+  .explorer .grid-foot .link-status {
+    display: none;
+  }
+  .explorer-head nav button[aria-label] {
+    display: none;
+  }
+  .explorer-head nav .tank-link {
+    display: flex;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+  .explorer .timeline {
+    padding: 7px 10px;
+  }
+  .explorer .grid-dialog .grid-site svg {
+    display: block;
+  }
+  .explorer .grid-title button {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .explorer-head .brand {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .explorer-head .brand img {
+    width: 24px;
+  }
+  .explorer-head nav {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .explorer-head nav .map-launch {
+    padding: 6px;
+    gap: 4px;
+  }
+  .grid-site b {
+    font-size: 14px;
+  }
+  .explorer .grid-tools .tool:last-child {
+    display: none;
+  }
+  .explorer .grid-dialog:has(.swipe) .grid-info {
+    display: flex;
+  }
+  .explorer .grid-dialog:has(.swipe) .grid-info .grid-select {
+    font-size: 11px;
+    flex: 1 1 auto;
+    height: 29px;
+    padding: 0 4px;
+  }
+  .explorer .grid-dialog:has(.swipe) .grid-info .grid-select svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .explorer-head .brand {
+    font-size: 16px;
+  }
+  .explorer-head nav .map-launch svg,
+  .explorer .grid-tools .tool {
+    display: none;
+  }
+  .explorer-head nav {
+    font-size: 11px;
+    gap: 7px;
+  }
+  .grid-dialog .all .cell-heading .grid-select {
+    font-size: 11px !important;
+    gap: 2px;
+  }
+}
+.cell-heading .grid-select {
+  align-items: center;
+}
+.grid-dialog .timeline {
+  order: 0;
+}
+.single-date {
+  font-size: 13px;
+  color: var(--muted);
+  flex: 1;
+}
+@media (max-width: 640px) {
+  .grid-dialog .timeline:has(.single-date) {
+    min-height: 42px;
+  }
+  .single-date {
+    grid-row: 2;
+    grid-column: 1/-1;
+    font-size: 12px;
   }
 }

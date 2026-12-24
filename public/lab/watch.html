@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Can you find the missing roofs? · Sentinel Lens</title>
+    <meta
+      name="description"
+      content="Watch one minute, then test whether super-resolution helps a vision model find tanks and brick kilns."
+    />
+    <link rel="icon" href="../lens.svg" />
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url(geist.woff2);
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #111716;
+        color: #f4f6f4;
+        font:
+          17px/1.5 Geist,
+          Arial,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        width: min(94%, 1140px);
+        margin: auto;
+        padding: 0 12px 36px;
+      }
+      header,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid #35403d;
+        padding: 20px 0;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      a {
+        text-decoration: none;
+        color: #d1fb87;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        color: white;
+        gap: 9px;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.8px;
+      }
+      nav,
+      footer {
+        font-size: 15px;
+      }
+      h1 {
+        font-weight: 560;
+        font-size: clamp(30px, 4vw, 48px);
+        letter-spacing: -0.045em;
+        line-height: 1.12;
+        margin: 30px 0 22px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: minmax(0, 2.2fr) minmax(250px, 1fr);
+        align-items: start;
+        gap: 30px;
+      }
+      video {
+        width: 100%;
+        display: block;
+        background: #080c0b;
+        aspect-ratio: 16/9;
+        border-radius: 10px;
+        outline: 1px solid #37403c;
+      }
+      video::cue {
+        font-size: 65%;
+        background-color: rgba(12, 18, 17, 0.87);
+      }
+      aside {
+        font-size: 16px;
+      }
+      h2 {
+        font-size: 22px;
+        font-weight: 550;
+        letter-spacing: -0.7px;
+        margin: 0 0 10px;
+      }
+      ol {
+        padding: 0 0 0 22px;
+        margin: 0 0 18px;
+      }
+      li {
+        padding: 0 0 10px 5px;
+      }
+      li::marker {
+        color: #cefa7b;
+      }
+      p {
+        color: #b9c4c1;
+        font-size: 15px;
+        margin: 14px 0;
+      }
+      .start {
+        background: #cefa7b;
+        color: #121914;
+        display: inline-block;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-weight: 600;
+      }
+      footer {
+        border-top: 1px solid #35403d;
+        margin-top: 23px;
+        padding: 17px 0;
+      }
+      footer span {
+        color: #b3bdb9;
+        margin-right: auto;
+      }
+      @media (max-width: 850px) {
+        article {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        nav,
+        footer {
+          gap: 16px;
+        }
+        h1 {
+          margin: 20px 0;
+        }
+        .start {
+          display: block;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../"
+          ><img src="../lens.svg" width="28" height="28" alt="" />Sentinel Lens</a
+        >
+        <nav>
+          <a href="../?example=tanks">Explore imagery</a><a href="./">Lab slides</a
+          ><a href="https://github.com/nipunbatra/sentinel-lens/blob/main/DETECTION.md"
+            >Protocol ↗</a
+          >
+        </nav>
+      </header>
+      <h1>Does a sharper image help a detector?</h1>
+      <article>
+        <div>
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            aria-label="One-minute tour of Sentinel Lens"
+            poster="poster.jpg"
+            src="walkthrough.mp4"
+          >
+            <track default kind="captions" label="English" srclang="en" src="walkthrough.vtt" />
+          </video>
+          <p>
+            Watch the 60-second tour or
+            <a href="walkthrough.mp4" download="Sentinel-Lens-60s.mp4">download the video</a>. The
+            lab scores saved model predictions in your browser. You can also test a new reply under
+            “Try another model”.
+          </p>
+        </div>
+        <aside>
+          <h2>Try three comparisons</h2>
+          <ol>
+            <li>
+              Can you separate the <a href="../?lab=detect&amp;site=dense">Kochi tank roofs</a>?
+              Which small roofs disappear after super-resolution?
+            </li>
+            <li>
+              How many tanks does the model invent on a
+              <a href="../?lab=detect&amp;site=empty&amp;reader=cues">warehouse roof</a>? Switch the
+              prompt and check again.
+            </li>
+            <li>
+              Compare kilns in
+              <a href="../?lab=detect&amp;site=yard3&amp;label=1">Bangladesh</a> and
+              <a href="../?lab=detect&amp;site=yard0&amp;label=2">Bihar</a>. Does Real-ESRGAN beat
+              bicubic interpolation in both?
+            </li>
+          </ol>
+          <a class="start" href="../?lab=detect">Open the detection lab →</a>
+        </aside>
+      </article>
+      <footer>
+        <span
+          >Bring one success and one failure. Include the patch link, model, prompt, radius,
+          matches, misses and extra points.</span
+        ><a href="objects.csv" download>Object data ↓</a><a href="scores.csv" download>Scores ↓</a>
+      </footer>
+    </main>
+  </body>
+</html>

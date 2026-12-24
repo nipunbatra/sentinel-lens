@@ -34,7 +34,6 @@ import cases from './cases.json'
 import './style.css'
 
 const ModelGrid = React.lazy(() => import('./ModelGrid'))
-const Imagery = React.lazy(() => import('./CompareImagery'))
 const PatchMap = React.lazy(() => import('./PatchMap'))
 const params = new URLSearchParams(location.search)
 const center = parsePoint([params.get('lat'), params.get('lon')].join(','))
@@ -130,14 +129,15 @@ function Method({ close }) {
         >
           Earth Search
         </a>{' '}
-        for recent Sentinel-2 L2A passes. It reads only the relevant tiles from public Amazon S3 files.
-        “Live S3” describes the source. The displayed date is when the satellite passed overhead.
+        for recent Sentinel-2 L2A passes. It reads only the relevant tiles from public Amazon S3
+        files. “Live S3” describes the source. The displayed date is when the satellite passed
+        overhead.
       </p>
       <p>
-        The timeline places available captures at equal intervals. We check up to 60 catalog items, keep
-        one tile per day and try up to six recent dates for ≤2% cloud or shadow in the crop. Map patches
-        also list cloudier tiles for manual selection. An acquisition must cover the entire patch in one
-        tile. Manual selections may be cloudy. Saved dates extend the timeline.
+        The timeline places available captures at equal intervals. We check up to 60 catalog items,
+        keep one tile per day and try up to six recent dates for ≤2% cloud or shadow in the crop.
+        Map patches also list cloudier tiles for manual selection. An acquisition must cover the
+        entire patch in one tile. Manual selections may be cloudy. Saved dates extend the timeline.
       </p>
       <h3>2. Run a model on this device</h3>
       <p>
@@ -160,14 +160,14 @@ function Method({ close }) {
         >
           SRNet
         </a>
-        . Real-ESRGAN x4+ is a larger RGB alternative. All four are general-image models. QuickSRNet has
-        the smallest download. SRNet predicts a correction to bicubic interpolation. Each can invent
-        texture.{' '}
+        . Real-ESRGAN x4+ is a larger RGB alternative. All four are general-image models. QuickSRNet
+        has the smallest download. SRNet predicts a correction to bicubic interpolation. Each can
+        invent texture.{' '}
         <a href="https://github.com/ESAOpenSR/SEN2SR" target="_blank" rel="noreferrer">
           SEN2SR Lite
         </a>{' '}
-        uses red, green, blue and near-infrared reflectance with a spatial approximation of its frequency
-        constraint.{' '}
+        uses red, green, blue and near-infrared reflectance with a spatial approximation of its
+        frequency constraint.{' '}
         <a
           href="https://huggingface.co/simon-donike/SR-GAN/tree/main/models/sen2-sr/v1"
           target="_blank"
@@ -175,27 +175,27 @@ function Method({ close }) {
         >
           OpenSR GAN
         </a>{' '}
-        uses the same four bands and matches each output block’s mean to the source reflectance. Both
-        GANs with 34 MB downloads benefit from WebGPU. They can take over a minute on CPU. Bicubic is a
-        non-neural baseline.
+        uses the same four bands and matches each output block’s mean to the source reflectance.
+        Both GANs with 34 MB downloads benefit from WebGPU. They can take over a minute on CPU.
+        Bicubic is a non-neural baseline.
       </p>
       <p>
         Model files are downloaded on first use. Inference runs in a browser worker using WebGPU or
-        WebAssembly. The 4× output has 2.5 m grid spacing. Fine detail is predicted, not independently
-        measured.
+        WebAssembly. The 4× output has 2.5 m grid spacing. Fine detail is predicted, not
+        independently measured.
       </p>
       <h3>3. Inspect a feature</h3>
       <p>
-        The top-left menu switches between the original Sentinel pixels and a second model on the same
-        date. Use the top-right menu to change the main model. Drag the divider, blend the two layers or
-        show absolute RGB differences at 6× brightness. Zoom in, then drag to pan. A difference can be a
-        registration shift, a change over time or a model artifact.
+        The top-left menu switches between the original Sentinel pixels and a second model on the
+        same date. Use the top-right menu to change the main model. Drag the divider, blend the two
+        layers or show absolute RGB differences at 6× brightness. Zoom in, then drag to pan. A
+        difference can be a registration shift, a change over time or a model artifact.
       </p>
       <p>
-        Run on patch opens Three-up with World Imagery, Sentinel-2 and your model. Use Swipe to compare
-        any pair. Grid opens All models with six predictions. Drag or zoom any pane to move them all.
-        Choose a new date to replace the Sentinel image and all predictions together. The reference keeps
-        its own acquisition date.
+        Compare opens the high-resolution reference, Sentinel-2 and your model together. Swipe keeps
+        the third image alongside the divider. All models shows six predictions. Drag or zoom any
+        pane to move them all. Choose a new date to replace the Sentinel image and all predictions
+        together. The reference keeps its own acquisition date.
       </p>
       <p>
         Find differences visits up to five 160 m squares where the six predictions disagree most on
@@ -203,19 +203,20 @@ function Method({ close }) {
         establish accuracy.
       </p>
       <p>
-        Choose High-res imagery for a map comparison. Esri World Imagery displays a publicly shared map.
-        OpenAerialMap offers open XYZ tiles with uneven coverage. You can also supply an authorized XYZ
-        service. Each mosaic can combine satellite and aerial images taken on different dates. These
-        views are for visual inspection only. They are excluded from model inputs and PNG exports.
+        Use the high-resolution source menu above the reference image. Esri World Imagery displays a
+        publicly shared map. OpenAerialMap offers open XYZ tiles with uneven coverage. You can also
+        supply an authorized XYZ service. Each mosaic can combine satellite and aerial images taken
+        on different dates. These views are for visual inspection only. They are excluded from model
+        inputs and PNG exports.
       </p>
       <p>
         Kochi and Kuttanad include{' '}
         <a href={repo + '#data-and-credits'} target="_blank" rel="noreferrer">
           DigitalGlobe Open Data
         </a>{' '}
-        from 1 February 2018 via OpenAerialMap (© OIN contributors, CC BY 4.0). The ~0.5 m imagery is
-        reprojected to a 1 m display grid. Reference mode selects a Sentinel pass from 3 February 2018.
-        You can change dates while keeping this reference fixed.
+        from 1 February 2018 via OpenAerialMap (© OIN contributors, CC BY 4.0). The ~0.5 m imagery
+        is reprojected to a 1 m display grid. Reference mode selects a Sentinel pass from 3 February
+        2018. You can change dates while keeping this reference fixed.
       </p>
       <p>
         Flag a point to record a possible error. Notes stay in this browser and can be exported for
@@ -255,7 +256,13 @@ function Timeline({ dates, frame, select, pending, refresh }) {
         <div>
           <div className="small">Acquired</div>
           <strong>
-            {frame ? day(frame.date) : dates.length ? 'Select date' : pending ? 'Loading…' : 'No dates'}
+            {frame
+              ? day(frame.date)
+              : dates.length
+                ? 'Select date'
+                : pending
+                  ? 'Loading…'
+                  : 'No dates'}
           </strong>
         </div>
         <CaretDown size={14} />
@@ -278,58 +285,67 @@ function Timeline({ dates, frame, select, pending, refresh }) {
           ))}
         </select>
       </div>
-      <div className="track-wrap">
-        <button
-          className="icon"
-          aria-label="Previous acquisition"
-          disabled={!index}
-          onClick={() => go(index - 1)}
-        >
-          <CaretLeft />
-        </button>
-        <div className="track" style={{ '--progress': pct + '%' }}>
-          <div className="rail">
-            <div />
-            {dates.map((d, i) => (
-              <i key={d.item} className={i <= index ? 'passed' : ''} />
-            ))}
+      {dates.length === 1 ? (
+        <div className="single-date">One acquisition · Refresh for more dates</div>
+      ) : (
+        <div className="track-wrap">
+          <button
+            className="icon"
+            aria-label="Previous acquisition"
+            disabled={!index}
+            onClick={() => go(index - 1)}
+          >
+            <CaretLeft />
+          </button>
+          <div className="track" style={{ '--progress': pct + '%' }}>
+            <div className="rail">
+              <div />
+              {dates.map((d, i) => (
+                <i key={d.item} className={i <= index ? 'passed' : ''} />
+              ))}
+            </div>
+            <input
+              aria-label="Time slider"
+              type="range"
+              min="0"
+              max={Math.max(dates.length - 1, 0)}
+              value={index}
+              aria-valuetext={dates[index]?.date}
+              disabled={dates.length < 2}
+              onChange={(e) => move(+e.target.value)}
+              onPointerUp={(e) => go(+e.currentTarget.value)}
+              onPointerCancel={() => move(null)}
+              onKeyUp={(e) => {
+                if (preview !== null) go(+e.currentTarget.value)
+              }}
+              onBlur={() => move(null)}
+            />
+            {dates.length > 0 && (
+              <>
+                <span>{day(dates[0].date, { month: 'short', year: 'numeric' })}</span>
+                <span>{day(dates.at(-1).date, { month: 'short', year: 'numeric' })}</span>
+              </>
+            )}
+            {(preview !== null || wanted !== null) && dates[index] && (
+              <output>{day(dates[index].date)}</output>
+            )}
           </div>
-          <input
-            aria-label="Time slider"
-            type="range"
-            min="0"
-            max={Math.max(dates.length - 1, 0)}
-            value={index}
-            aria-valuetext={dates[index]?.date}
-            disabled={dates.length < 2}
-            onChange={(e) => move(+e.target.value)}
-            onPointerUp={(e) => go(+e.currentTarget.value)}
-            onPointerCancel={() => move(null)}
-            onKeyUp={(e) => {
-              if (preview !== null) go(+e.currentTarget.value)
-            }}
-            onBlur={() => move(null)}
-          />
-          {dates.length > 0 && (
-            <>
-              <span>{day(dates[0].date, { month: 'short', year: 'numeric' })}</span>
-              <span>{day(dates.at(-1).date, { month: 'short', year: 'numeric' })}</span>
-            </>
-          )}
-          {(preview !== null || wanted !== null) && dates[index] && (
-            <output>{day(dates[index].date)}</output>
-          )}
+          <button
+            className="icon"
+            aria-label="Next acquisition"
+            disabled={index >= dates.length - 1}
+            onClick={() => go(index + 1)}
+          >
+            <CaretRight />
+          </button>
         </div>
-        <button
-          className="icon"
-          aria-label="Next acquisition"
-          disabled={index >= dates.length - 1}
-          onClick={() => go(index + 1)}
-        >
-          <CaretRight />
-        </button>
-      </div>
-      <button className="refresh" onClick={refresh} title="Refresh from S3" aria-label="Refresh from S3">
+      )}
+      <button
+        className="refresh"
+        onClick={refresh}
+        title="Refresh from S3"
+        aria-label="Refresh from S3"
+      >
         <ArrowClockwise className={pending ? 'turn' : ''} />
       </button>
     </div>
@@ -417,7 +433,9 @@ function Observations({ against, close, point, frame, model, site, reference, no
       ) : (
         <>
           {!notes.length && (
-            <p>Use “Flag a feature” below the viewer, then select a point to record what you see.</p>
+            <p>
+              Use “Flag a feature” below the viewer, then select a point to record what you see.
+            </p>
           )}
           {notes.map((n, i) => (
             <p key={i}>
@@ -452,36 +470,41 @@ function Workbench({
   update,
   openMap,
 }) {
-  const [guided] = useState(() =>
-    Boolean(
-      preset && new URLSearchParams(location.search).has('example') && examples[site.id]?.id === preset,
-    ),
-  )
+  const [guided] = useState(() => {
+    const q = new URLSearchParams(location.search)
+    return (
+      hasReference(site) &&
+      !site.camera &&
+      (q.has('example') || !q.has('imagery') || q.get('imagery') === 'archive')
+    )
+  })
   const [grid, showGrid] = useState(() => {
     const mode = new URLSearchParams(location.search).get('grid')
-    return mode === '1' ? 'all' : ['three', 'swipe'].includes(mode) ? mode : ''
+    return mode === '1' ? 'all' : mode === 'swipe' || (!mode && against) ? 'swipe' : 'three'
   })
   const [custom, configure] = useState(null)
   const [imagery, showImagery] = useState(() => {
     const key = new URLSearchParams(location.search).get('imagery')
-    if (grid && hasReference(site) && (key === 'archive' || (!key && guided))) return 'archive'
-    return ['world', 'open'].includes(key) ? key : grid ? 'world' : ''
+    if (['world', 'open'].includes(key)) return key
+    return guided ? 'archive' : 'world'
   })
-  function openImagery(key, asGrid = '') {
+  function openImagery(key, asGrid = 'three') {
     const url = new URL(location.href)
-    if (key && key !== 'xyz') url.searchParams.set('imagery', key)
+    if (key !== 'xyz') url.searchParams.set('imagery', key)
     else url.searchParams.delete('imagery')
-    if (asGrid) url.searchParams.set('grid', asGrid === 'all' ? '1' : asGrid)
-    else url.searchParams.delete('grid')
+    url.searchParams.set('grid', asGrid === 'all' ? '1' : asGrid)
     history.replaceState(null, '', url)
     showGrid(asGrid)
     showImagery(key)
-    if (!key) configure(null)
+    if (asGrid !== 'swipe' && against && !advanced) setAgainst('')
+    if (advanced && !document.querySelector('.grid-dialog')?.matches(':focus-within'))
+      scrollTo({ top: 0 })
   }
   const [focus, setFocus] = useState(guided ? examples[site.id] : site.focus || null)
   const { frame, dates, pending, message, select, refresh } = useScene(site, guided)
+  const [advanced, expand] = useState(false)
   const [mode, setMode] = useState('split')
-  const [reference, compare] = useState(guided)
+  const [reference, compare] = useState(guided && !against)
   const [retry, restart] = useState(0)
   const [marking, mark] = useState(false)
   const [point, place] = useState(null)
@@ -491,14 +514,12 @@ function Workbench({
     frame,
     grid === 'all'
       ? ['bicubic', 'quick', 'rgb', 'srnet', 'sen2sr', 'opensr', 'plus']
-      : grid
-        ? [model]
-        : [model, left],
+      : [model, against],
     retry,
   )
   const prediction = outputs[model] || {},
     comparison = outputs[left] || {}
-  const openGrid = () => openImagery(imagery || (reference ? 'archive' : 'world'), 'all')
+  const openGrid = () => openImagery(imagery, 'all')
   const ready = !!prediction.pixels && (!left || !!comparison.pixels)
   function inspect() {
     setAgainst('')
@@ -518,282 +539,296 @@ function Workbench({
     compare(!reference)
   }
   function save() {
-    if (!ready) return
+    if (!prediction.pixels) return
     const image = raster(prediction.pixels, W * S, H * S)
     download(image.toDataURL(), 'sentinel-' + site.id + '-' + frame.date + '-' + model + '-4x.png')
   }
   return (
-    <main>
-      <section className="workspace">
-        <div className="heading">
-          <div className="location">
-            <h1>
-              {site.name}
-              {site.state && <span>, {site.state}</span>}
-            </h1>
-            <a
-              href={'https://www.openstreetmap.org/#map=15/' + site.lat + '/' + site.lon}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MapPin size={14} />
-              {coordinates(site)}
-              <ArrowUpRight size={12} />
-            </a>
+    <main className="explorer">
+      <React.Suspense
+        fallback={
+          <div className="map-wait" role="status">
+            Opening comparison…
           </div>
-          <div className="actions">
-            <div className="modes">
-              {modes.map(([id, name, Icon]) => (
-                <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
-                  <Icon size={17} />
-                  {name}
-                </button>
-              ))}
-              <button
-                onClick={openGrid}
-                className="grid-button"
-                title="Compare all models in a synchronized grid"
-              >
-                <GridFour size={17} />
-                Grid
-              </button>
-            </div>
-            <button
-              className="save"
-              title="Download 4× PNG"
-              aria-label="Download 4× PNG"
-              disabled={!ready}
-              onClick={save}
-            >
-              <DownloadSimple size={19} />
-            </button>
-          </div>
-        </div>
-        {!frame && site.custom ? (
-          <div className="viewer patch-loading" role="status">
-            {pending ? <Crosshair size={36} className="turn" /> : <MapTrifold size={36} />}
-            <strong>{pending || 'Patch unavailable'}</strong>
-            <p>
-              {pending
-                ? dates.length
-                  ? 'Reading this patch from S3 can take a minute. You can also select another acquisition below.'
-                  : 'Looking for recent Sentinel-2 acquisitions that cover the frame.'
-                : message}
-            </p>
-            <div>
-              <button className="outline" onClick={openMap}>
-                <MapTrifold size={17} />
-                Change patch
-              </button>
-              {!pending && (
-                <button className="primary" onClick={refresh}>
-                  <ArrowClockwise size={16} />
-                  Retry
-                </button>
+        }
+      >
+        <ModelGrid
+          {...{
+            site,
+            sites,
+            cases,
+            choose,
+            frame,
+            pending,
+            message,
+            outputs,
+            custom,
+            configure,
+            focus,
+            day,
+            model,
+            setModel,
+            openMap,
+            against,
+            setAgainst,
+            save,
+          }}
+          layout={grid}
+          setLayout={(mode) => openImagery(imagery, mode)}
+          source={imagery}
+          change={(value) => openImagery(value, grid)}
+          retry={() => restart((n) => n + 1)}
+          timeline={<Timeline {...{ dates, frame, select, pending, refresh }} />}
+        />
+      </React.Suspense>
+      <details className="advanced" onToggle={(e) => expand(e.currentTarget.open)}>
+        <summary>Analysis tools · Blend, difference and feature notes</summary>
+        {advanced && (
+          <div className="advanced-tools">
+            <section className="workspace">
+              <div className="heading">
+                <div className="location">
+                  <h1>
+                    {site.name}
+                    {site.state && <span>, {site.state}</span>}
+                  </h1>
+                  <a
+                    href={'https://www.openstreetmap.org/#map=15/' + site.lat + '/' + site.lon}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MapPin size={14} />
+                    {coordinates(site)}
+                    <ArrowUpRight size={12} />
+                  </a>
+                </div>
+                <div className="actions">
+                  <div className="modes">
+                    {modes.map(([id, name, Icon]) => (
+                      <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
+                        <Icon size={17} />
+                        {name}
+                      </button>
+                    ))}
+                    <button
+                      onClick={openGrid}
+                      className="grid-button"
+                      title="Compare all models in a synchronized grid"
+                    >
+                      <GridFour size={17} />
+                      Grid
+                    </button>
+                  </div>
+                  <button
+                    className="save"
+                    title="Download 4× PNG"
+                    aria-label="Download 4× PNG"
+                    disabled={!ready}
+                    onClick={save}
+                  >
+                    <DownloadSimple size={19} />
+                  </button>
+                </div>
+              </div>
+              {!frame && site.custom ? (
+                <div className="viewer patch-loading" role="status">
+                  {pending ? <Crosshair size={36} className="turn" /> : <MapTrifold size={36} />}
+                  <strong>{pending || 'Patch unavailable'}</strong>
+                  <p>
+                    {pending
+                      ? dates.length
+                        ? 'Reading this patch from S3 can take a minute. You can also select another acquisition below.'
+                        : 'Looking for recent Sentinel-2 acquisitions that cover the frame.'
+                      : message}
+                  </p>
+                  <div>
+                    <button className="outline" onClick={openMap}>
+                      <MapTrifold size={17} />
+                      Change patch
+                    </button>
+                    {!pending && (
+                      <button className="primary" onClick={refresh}>
+                        <ArrowClockwise size={16} />
+                        Retry
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <Viewer
+                  {...{
+                    frame,
+                    site,
+                    mode,
+                    model,
+                    reference,
+                    marking,
+                    prediction,
+                    focus,
+                    comparison,
+                    left,
+                    setAgainst,
+                    openImagery,
+                    setModel,
+                  }}
+                  onRetry={() => restart((n) => n + 1)}
+                  onMark={(p) => {
+                    mark(false)
+                    place({ p, frame })
+                  }}
+                />
               )}
-            </div>
+
+              <div className="meta">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="status" role="status">
+                    <i className={pending ? 'loading' : frame?.live ? 'ok' : ''} />
+                    {pending || (frame?.live ? 'Live S3' : frame ? 'Snapshot' : 'No image')}
+                  </span>
+                  {frame && (
+                    <>
+                      <a
+                        className="source-link"
+                        href={itemUrl(frame.item)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Sentinel-2{frame.item[2]} L2A <ArrowUpRight size={13} />
+                      </a>
+                      <span title="Cloud and shadow in this crop">
+                        <Cloud size={16} />
+                        {+frame.cloud.toFixed(1)}% cloud
+                      </span>
+                    </>
+                  )}
+                </div>
+                <div className="imagery-actions">
+                  <button className="reference" onClick={() => openImagery('world')}>
+                    <ImageSquare size={17} />
+                    High-res imagery
+                  </button>
+                  {site.custom && frame && (
+                    <button className="reference" onClick={openMap}>
+                      <MapTrifold size={17} />
+                      Change patch
+                    </button>
+                  )}
+                  {hasReference(site) && (
+                    <button className="reference" aria-pressed={reference} onClick={toggle}>
+                      <ImageSquare size={17} />
+                      {reference ? 'Back to Sentinel-2' : 'Compare 2018 reference'}
+                    </button>
+                  )}
+                </div>
+              </div>
+              {((message && frame) || reference || frame?.cloud > 2) && (
+                <p className="notice" role="status">
+                  {message}{' '}
+                  {reference &&
+                    'DigitalGlobe · 1 Feb 2018 · 1 m display grid. Allow for changes between dates and small alignment shifts.'}{' '}
+                  {frame?.cloud > 2 && 'Cloud or shadow may obscure this scene.'}
+                </p>
+              )}
+              <div className="inspection">
+                <div>
+                  <h3>{site.target}</h3>
+                  <p>
+                    {reference && frame?.date === '2018-02-03'
+                      ? examples[site.id].caption
+                      : site.note}
+                  </p>
+                  {site.id === 'kochi' && (
+                    <a className="study-link" href="?lab=tanks">
+                      Test eight Sentinel-2 dates ↗
+                    </a>
+                  )}
+                  <a className="study-link" href="?lab=detect">
+                    Try the detection lab ↗
+                  </a>
+                  <a className="study-link" href="./talk/">
+                    View case slides ↗
+                  </a>
+                  {hasReference(site) && (
+                    <button className="example" onClick={inspect}>
+                      <Crosshair size={16} />
+                      {examples[site.id].name} in 2018
+                    </button>
+                  )}
+                </div>
+                <button className="outline" disabled={!ready} onClick={() => mark(!marking)}>
+                  <Flag size={16} />
+                  {marking ? 'Cancel' : 'Flag a feature'}
+                </button>
+              </div>
+            </section>
+            <aside>
+              <div className="model">
+                <div className="sect-title">
+                  <h2>Super-resolution</h2>
+                  <span className="factor">4×</span>
+                </div>
+                <ModelPicker {...{ model, setModel }} />
+                <div className="runtime">
+                  <i
+                    className={
+                      prediction.pixels ? 'ok' : frame && !prediction.error ? 'loading' : ''
+                    }
+                  />
+                  {prediction.provider ||
+                    prediction.stage ||
+                    (prediction.error ? 'Unavailable' : !frame ? 'Awaiting image' : 'Preparing…')}
+                  {prediction.pixels && prediction.ms != null && (
+                    <span>{(prediction.ms / 1000).toFixed(2)} s</span>
+                  )}
+                  <span>On device</span>
+                </div>
+              </div>
+              <div className="sites">
+                <div className="sect-title">
+                  <h2>Study sites</h2>
+                  <span>{sites.length + cases.length} locations</span>
+                </div>
+                <label className="case-menu">
+                  <span>{site.study ? site.name : 'Kilns & APERTURE sites'}</span>
+                  <CaretDown />
+                  <select
+                    aria-label="Research examples"
+                    value={site.study ? site.id : ''}
+                    onChange={(e) => choose(cases.find((c) => c.id === e.target.value))}
+                  >
+                    <option value="" disabled>
+                      Archived comparison sites
+                    </option>
+                    {cases.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} · {c.state}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="site-list">
+                  {sites.map((s) => (
+                    <button key={s.id} aria-pressed={s === site} onClick={() => choose(s)}>
+                      <img src={'./scenes/' + s.id + '/thumb.webp'} alt="" />
+                      <span>
+                        <b>{s.name}</b>
+                        <small>
+                          {s.state} · {s.type}
+                        </small>
+                      </span>
+                      {s.id === site.id && <Check size={17} weight="bold" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="disclaimer">
+                <Info size={17} />
+                The 2.5 m grid shows estimated detail. Verify objects against independent imagery.
+              </p>
+            </aside>
           </div>
-        ) : (
-          <Viewer
-            {...{
-              frame,
-              site,
-              mode,
-              model,
-              reference,
-              marking,
-              prediction,
-              focus,
-              comparison,
-              left,
-              setAgainst,
-              openImagery,
-              setModel,
-            }}
-            onRetry={() => restart((n) => n + 1)}
-            onMark={(p) => {
-              mark(false)
-              place({ p, frame })
-            }}
-          />
         )}
-        <Timeline {...{ dates, frame, select, pending, refresh }} />
-        <div className="meta">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="status" role="status">
-              <i className={pending ? 'loading' : frame?.live ? 'ok' : ''} />
-              {pending || (frame?.live ? 'Live S3' : frame ? 'Snapshot' : 'No image')}
-            </span>
-            {frame && (
-              <>
-                <a className="source-link" href={itemUrl(frame.item)} target="_blank" rel="noreferrer">
-                  Sentinel-2{frame.item[2]} L2A <ArrowUpRight size={13} />
-                </a>
-                <span title="Cloud and shadow in this crop">
-                  <Cloud size={16} />
-                  {+frame.cloud.toFixed(1)}% cloud
-                </span>
-              </>
-            )}
-          </div>
-          <div className="imagery-actions">
-            <button className="reference" onClick={() => openImagery('world')}>
-              <ImageSquare size={17} />
-              High-res imagery
-            </button>
-            {site.custom && frame && (
-              <button className="reference" onClick={openMap}>
-                <MapTrifold size={17} />
-                Change patch
-              </button>
-            )}
-            {hasReference(site) && (
-              <button className="reference" aria-pressed={reference} onClick={toggle}>
-                <ImageSquare size={17} />
-                {reference ? 'Back to Sentinel-2' : 'Compare 2018 reference'}
-              </button>
-            )}
-          </div>
-        </div>
-        {((message && frame) || reference || frame?.cloud > 2) && (
-          <p className="notice" role="status">
-            {message}{' '}
-            {reference &&
-              'DigitalGlobe · 1 Feb 2018 · 1 m display grid. Allow for changes between dates and small alignment shifts.'}{' '}
-            {frame?.cloud > 2 && 'Cloud or shadow may obscure this scene.'}
-          </p>
-        )}
-        <div className="inspection">
-          <div>
-            <h3>{site.target}</h3>
-            <p>{reference && frame?.date === '2018-02-03' ? examples[site.id].caption : site.note}</p>
-            {site.id === 'kochi' && (
-              <a className="study-link" href="?lab=tanks">
-                Test eight Sentinel-2 dates ↗
-              </a>
-            )}
-            <a className="study-link" href="./talk/">
-              View case slides ↗
-            </a>
-            {hasReference(site) && (
-              <button className="example" onClick={inspect}>
-                <Crosshair size={16} />
-                {examples[site.id].name} in 2018
-              </button>
-            )}
-          </div>
-          <button className="outline" disabled={!ready} onClick={() => mark(!marking)}>
-            <Flag size={16} />
-            {marking ? 'Cancel' : 'Flag a feature'}
-          </button>
-        </div>
-      </section>
-      <aside>
-        <div className="model">
-          <div className="sect-title">
-            <h2>Super-resolution</h2>
-            <span className="factor">4×</span>
-          </div>
-          <ModelPicker {...{ model, setModel }} />
-          <div className="runtime">
-            <i className={prediction.pixels ? 'ok' : frame && !prediction.error ? 'loading' : ''} />
-            {prediction.provider ||
-              prediction.stage ||
-              (prediction.error ? 'Unavailable' : !frame ? 'Awaiting image' : 'Preparing…')}
-            {prediction.pixels && prediction.ms != null && (
-              <span>{(prediction.ms / 1000).toFixed(2)} s</span>
-            )}
-            <span>On device</span>
-          </div>
-        </div>
-        <div className="sites">
-          <div className="sect-title">
-            <h2>Study sites</h2>
-            <span>{sites.length + cases.length} locations</span>
-          </div>
-          <label className="case-menu">
-            <span>{site.study ? site.name : 'Kilns & APERTURE sites'}</span>
-            <CaretDown />
-            <select
-              aria-label="Research examples"
-              value={site.study ? site.id : ''}
-              onChange={(e) => choose(cases.find((c) => c.id === e.target.value))}
-            >
-              <option value="" disabled>
-                Archived comparison sites
-              </option>
-              {cases.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · {c.state}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="site-list">
-            {sites.map((s) => (
-              <button key={s.id} aria-pressed={s === site} onClick={() => choose(s)}>
-                <img src={'./scenes/' + s.id + '/thumb.webp'} alt="" />
-                <span>
-                  <b>{s.name}</b>
-                  <small>
-                    {s.state} · {s.type}
-                  </small>
-                </span>
-                {s.id === site.id && <Check size={17} weight="bold" />}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="disclaimer">
-          <Info size={17} />
-          The 2.5 m grid shows estimated detail. Verify objects against independent imagery.
-        </p>
-      </aside>
-      {imagery && (
-        <React.Suspense
-          fallback={
-            <div className="map-wait" role="status">
-              Opening comparison…
-            </div>
-          }
-        >
-          {grid ? (
-            <ModelGrid
-              {...{
-                site,
-                frame,
-                dates,
-                select,
-                pending,
-                refresh,
-                message,
-                outputs,
-                custom,
-                configure,
-                focus,
-                day,
-                model,
-                setModel,
-                openMap,
-              }}
-              layout={grid}
-              setLayout={(mode) => openImagery(imagery, mode)}
-              source={imagery}
-              change={(value) => openImagery(value, grid)}
-              retry={() => restart((n) => n + 1)}
-              close={() => openImagery('')}
-            />
-          ) : (
-            <Imagery
-              {...{ site, frame, model, setModel, prediction, pending, custom, configure, openGrid }}
-              source={imagery}
-              change={openImagery}
-              close={() => openImagery('')}
-              retry={() => restart((n) => n + 1)}
-            />
-          )}
-        </React.Suspense>
-      )}
+      </details>
       {point && (
         <Observations
           {...{ site, model, reference, notes, update }}
@@ -819,14 +854,13 @@ function App({ sites }) {
     Object.hasOwn(names, params.get('model')) ? params.get('model') : 'rgb',
   )
   const [against, changeLeft] = useState(
-    !preset && Object.hasOwn(names, params.get('against')) && params.get('against') !== model
+    Object.hasOwn(names, params.get('against')) && params.get('against') !== model
       ? params.get('against')
       : '',
   )
   function setAgainst(value) {
     changeLeft(value)
     const url = new URL(location.href)
-    if (value) url.searchParams.delete('example')
     if (value) url.searchParams.set('against', value)
     else url.searchParams.delete('against')
     history.replaceState(null, '', url)
@@ -864,6 +898,9 @@ function App({ sites }) {
       url.searchParams.set('lat', next.lat)
       url.searchParams.set('lon', next.lon)
     }
+    if (['1', 'swipe'].includes(new URL(location.href).searchParams.get('grid'))) {
+      url.searchParams.set('grid', new URL(location.href).searchParams.get('grid'))
+    }
     if (next.camera) {
       url.searchParams.set('grid', 'three')
       url.searchParams.set('imagery', 'world')
@@ -872,22 +909,22 @@ function App({ sites }) {
     history.replaceState(null, '', url)
     setSite(next)
     changeModel(selected)
-    if (next.camera) refresh((n) => n + 1)
+    refresh((n) => n + 1)
     open(null)
     start(true)
     if (innerWidth < 900) scrollTo({ top: 0, behavior: 'smooth' })
   }
   return (
     <>
-      <header>
+      <header className="explorer-head">
         <div className="shell flex items-center justify-between">
           <div className="brand">
             <img src="./lens.svg" alt="" />
             Sentinel Lens<span>Super-resolution explorer</span>
           </div>
           <nav>
-            <a className="tank-link" href="?lab=tanks">
-              Tank study
+            <a className="tank-link" href="?lab=detect">
+              Detection lab
             </a>
             <button className="map-launch" onClick={openMap}>
               <MapTrifold size={18} />
@@ -909,7 +946,7 @@ function App({ sites }) {
           </nav>
         </div>
       </header>
-      <div className="shell">
+      <div className="shell explorer-shell">
         {started && (
           <Workbench
             key={site.id + revision}
@@ -932,7 +969,13 @@ function App({ sites }) {
             </div>
           }
         >
-          <PatchMap sites={sites} site={mapCenter || site} model={model} close={closeMap} run={choose} />
+          <PatchMap
+            sites={sites}
+            site={mapCenter || site}
+            model={model}
+            close={closeMap}
+            run={choose}
+          />
         </React.Suspense>
       )}
       {dialog === 'method' && <Method close={() => open(null)} />}
@@ -941,7 +984,15 @@ function App({ sites }) {
   )
 }
 const root = createRoot(document.querySelector('#root'))
-if (params.get('lab') === 'tanks') {
+if (params.get('lab') === 'detect') {
+  const Detection = React.lazy(() => import('./Detection'))
+  document.title = 'Detection lab · Sentinel Lens'
+  root.render(
+    <React.Suspense fallback={null}>
+      <Detection />
+    </React.Suspense>,
+  )
+} else if (params.get('lab') === 'tanks') {
   const Study = React.lazy(() => import('./TankStudy'))
   document.title = 'Kochi tank study · Sentinel Lens'
   root.render(
