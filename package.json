@@ -14,7 +14,9 @@
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "geotiff": "^3.0.5",
+    "leaflet": "^1.9.4",
     "onnxruntime-web": "^1.31.1",
+    "proj4": "^2.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

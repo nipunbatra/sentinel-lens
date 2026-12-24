@@ -17,7 +17,7 @@ import {
   CircleHalf,
   Subtract,
   DownloadSimple,
-  Cpu,
+  MapTrifold,
   ImageSquare,
   Notebook,
   X,
@@ -27,7 +27,14 @@ import { usePrediction, useScene } from './useScene'
 import { itemUrl, hasReference, referenceDate } from './imagery'
 import Viewer, { raster } from './Viewer'
 import { W, H, S } from './pixels'
+import ModelPicker, { names } from './ModelPicker'
+import { makePatch, parsePoint, coordinates } from './geo'
 import './style.css'
+
+const PatchMap = React.lazy(() => import('./PatchMap'))
+const params = new URLSearchParams(location.search)
+const center = parsePoint([params.get('lat'), params.get('lon')].join(','))
+const initialPatch = center && makePatch(center.lat, center.lon)
 
 const examples = {
   kochi: {
@@ -49,9 +56,9 @@ const examples = {
       'The large canal is visible in both 2018 images. Check which narrow field divisions are missing from the prediction.',
   },
 }
-const preset = new URLSearchParams(location.search).get('example')
+const preset = params.get('example')
 const repo = 'https://github.com/nipunbatra/sentinel-lens'
-const names = { rgb: 'Real-ESRGAN', sen2sr: 'SEN2SR Lite', bicubic: 'Bicubic' }
+
 const day = (d, format = { day: 'numeric', month: 'short', year: 'numeric' }) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { ...format, timeZone: 'UTC' })
 const modes = [
@@ -110,7 +117,8 @@ function Method({ close }) {
     <Dialog close={close} title="How it works">
       <h3>1. Find an acquisition</h3>
       <p>
-        A saved scene opens first. Your browser checks{' '}
+        Choose Pick on map and search for a place or paste decimal latitude and longitude. The frame
+        snaps to a 2.88 × 1.92 km patch. Study sites also include a saved scene. Your browser checks{' '}
         <a
           href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a"
           target="_blank"
@@ -123,15 +131,33 @@ function Method({ close }) {
       </p>
       <p>
         The timeline places available captures at equal intervals. We check up to 60 catalog items, keep
-        tiles with ≤40% cloud cover and try up to six recent dates for ≤2% cloud or shadow in the crop.
-        Manual selections may be cloudy. Saved dates extend the timeline.
+        one tile per day and try up to six recent dates for ≤2% cloud or shadow in the crop. Map patches
+        also list cloudier tiles for manual selection. An acquisition must cover the entire patch in one
+        tile. Manual selections may be cloudy. Saved dates extend the timeline.
       </p>
       <h3>2. Run a model on this device</h3>
       <p>
         <a href="https://github.com/xinntao/Real-ESRGAN" target="_blank" rel="noreferrer">
           Real-ESRGAN
         </a>{' '}
-        uses the displayed RGB image. It was trained on general imagery and can invent texture.{' '}
+        uses the displayed RGB image. So do{' '}
+        <a
+          href="https://github.com/quic/aimet-model-zoo/tree/develop/aimet_zoo_torch/quicksrnet"
+          target="_blank"
+          rel="noreferrer"
+        >
+          QuickSRNet Small
+        </a>{' '}
+        and{' '}
+        <a
+          href="https://huggingface.co/InfinitodeLTD/SRNet-x4-Upscaler"
+          target="_blank"
+          rel="noreferrer"
+        >
+          SRNet
+        </a>
+        . All three are general-image models. QuickSRNet has the smallest download. SRNet predicts a
+        correction to bicubic interpolation. Each can invent texture.{' '}
         <a href="https://github.com/ESAOpenSR/SEN2SR" target="_blank" rel="noreferrer">
           SEN2SR Lite
         </a>{' '}
@@ -145,9 +171,10 @@ function Method({ close }) {
       </p>
       <h3>3. Inspect a feature</h3>
       <p>
-        Drag the divider, blend the two layers or show absolute RGB differences at 6× brightness. Zoom
-        in, then drag to pan. A difference can be a registration shift, a change over time or a model
-        artifact.
+        The top-left menu switches between the original Sentinel pixels and a second model on the same
+        date. Use the top-right menu to change the main model. Drag the divider, blend the two layers or
+        show absolute RGB differences at 6× brightness. Zoom in, then drag to pan. A difference can be a
+        registration shift, a change over time or a model artifact.
       </p>
       <p>
         Kochi and Kuttanad include{' '}
@@ -195,17 +222,26 @@ function Timeline({ dates, frame, select, pending, refresh }) {
         <CalendarDots size={21} />
         <div>
           <div className="small">Acquired</div>
-          <strong>{frame ? day(frame.date) : 'Loading…'}</strong>
+          <strong>
+            {frame ? day(frame.date) : dates.length ? 'Select date' : pending ? 'Loading…' : 'No dates'}
+          </strong>
         </div>
         <CaretDown size={14} />
         <select
           aria-label="Acquisition date"
-          value={dates[index]?.date || ''}
-          onChange={(e) => go(e.target.selectedIndex)}
+          disabled={!dates.length}
+          value={frame || wanted !== null ? dates[index]?.date || '' : ''}
+          onChange={(e) => go(dates.findIndex((d) => d.date === e.target.value))}
         >
+          {!frame && (
+            <option disabled value="">
+              Select a date
+            </option>
+          )}
           {dates.map((d) => (
             <option key={d.item} value={d.date}>
-              {day(d.date)} · {d.assets ? 'S3' : 'Snapshot'}
+              {day(d.date)} ·{' '}
+              {d.assets ? 'S3 · ' + Math.round(d.tileCloud) + '% tile cloud' : 'Snapshot'}
             </option>
           ))}
         </select>
@@ -268,7 +304,7 @@ function Timeline({ dates, frame, select, pending, refresh }) {
   )
 }
 
-function Observations({ close, point, frame, model, site, reference, notes, update }) {
+function Observations({ against, close, point, frame, model, site, reference, notes, update }) {
   const [error, err] = useState('')
   function add(e) {
     e.preventDefault()
@@ -280,6 +316,7 @@ function Observations({ close, point, frame, model, site, reference, notes, upda
         item: frame.item,
         date: frame.date,
         model: names[model],
+        comparisonModel: names[against] || null,
         reference: reference ? referenceDate : null,
         epsg: site.epsg,
         easting: Math.round(site.west + point.x * W * 10),
@@ -369,8 +406,23 @@ function Observations({ close, point, frame, model, site, reference, notes, upda
     </Dialog>
   )
 }
-function Workbench({ site, sites, choose, model, setModel, notes, update }) {
-  const guided = Boolean(preset && examples[site.id]?.id === preset)
+function Workbench({
+  against,
+  setAgainst,
+  site,
+  sites,
+  choose,
+  model,
+  setModel,
+  notes,
+  update,
+  openMap,
+}) {
+  const [guided] = useState(() =>
+    Boolean(
+      preset && new URLSearchParams(location.search).has('example') && examples[site.id]?.id === preset,
+    ),
+  )
   const [focus, setFocus] = useState(guided ? examples[site.id] : null)
   const { frame, dates, pending, message, select, refresh } = useScene(site, guided)
   const [mode, setMode] = useState('split')
@@ -379,8 +431,13 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
   const [marking, mark] = useState(false)
   const [point, place] = useState(null)
   const prediction = usePrediction(site, frame, model, retry)
-  const ready = !!prediction.pixels
+  // The worker handles one inference at a time. Always finish the right layer
+  // before starting the optional second model on the same acquisition.
+  const left = reference ? '' : against
+  const comparison = usePrediction(site, left && prediction.pixels ? frame : null, left, retry)
+  const ready = !!prediction.pixels && (!left || !!comparison.pixels)
   function inspect() {
+    setAgainst('')
     select(site.dates[0])
     compare(true)
     setMode('split')
@@ -389,6 +446,7 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
   }
   function toggle() {
     setFocus(null)
+    setAgainst('')
     if (!reference) {
       const near = site.dates.find((d) => d.date.startsWith('2018'))
       if (near) select(near)
@@ -407,7 +465,7 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
           <div className="location">
             <h1>
               {site.name}
-              <span>, {site.state}</span>
+              {site.state && <span>, {site.state}</span>}
             </h1>
             <a
               href={'https://www.openstreetmap.org/#map=15/' + site.lat + '/' + site.lon}
@@ -415,7 +473,8 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
               rel="noreferrer"
             >
               <MapPin size={14} />
-              {site.lat.toFixed(4)}° N, {site.lon.toFixed(4)}° E<ArrowUpRight size={12} />
+              {coordinates(site)}
+              <ArrowUpRight size={12} />
             </a>
           </div>
           <div className="actions">
@@ -438,20 +497,59 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
             </button>
           </div>
         </div>
-        <Viewer
-          {...{ frame, site, mode, model, reference, marking, prediction, focus }}
-          onRetry={() => restart((n) => n + 1)}
-          onMark={(p) => {
-            mark(false)
-            place({ p, frame })
-          }}
-        />
+        {!frame && site.custom ? (
+          <div className="viewer patch-loading" role="status">
+            {pending ? <Crosshair size={36} className="turn" /> : <MapTrifold size={36} />}
+            <strong>{pending || 'Patch unavailable'}</strong>
+            <p>
+              {pending
+                ? dates.length
+                  ? 'Reading this patch from S3 can take a minute. You can also select another acquisition below.'
+                  : 'Looking for recent Sentinel-2 acquisitions that cover the frame.'
+                : message}
+            </p>
+            <div>
+              <button className="outline" onClick={openMap}>
+                <MapTrifold size={17} />
+                Change patch
+              </button>
+              {!pending && (
+                <button className="primary" onClick={refresh}>
+                  <ArrowClockwise size={16} />
+                  Retry
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <Viewer
+            {...{
+              frame,
+              site,
+              mode,
+              model,
+              reference,
+              marking,
+              prediction,
+              focus,
+              comparison,
+              left,
+              setAgainst,
+              setModel,
+            }}
+            onRetry={() => restart((n) => n + 1)}
+            onMark={(p) => {
+              mark(false)
+              place({ p, frame })
+            }}
+          />
+        )}
         <Timeline {...{ dates, frame, select, pending, refresh }} />
         <div className="meta">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="status" role="status">
               <i className={pending ? 'loading' : frame?.live ? 'ok' : ''} />
-              {pending || (frame?.live ? 'Live S3' : 'Snapshot')}
+              {pending || (frame?.live ? 'Live S3' : frame ? 'Snapshot' : 'No image')}
             </span>
             {frame && (
               <>
@@ -465,6 +563,12 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
               </>
             )}
           </div>
+          {site.custom && frame && (
+            <button className="reference" onClick={openMap}>
+              <MapTrifold size={17} />
+              Change patch
+            </button>
+          )}
           {hasReference(site) && (
             <button className="reference" aria-pressed={reference} onClick={toggle}>
               <ImageSquare size={17} />
@@ -472,7 +576,7 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
             </button>
           )}
         </div>
-        {(message || reference || frame?.cloud > 2) && (
+        {((message && frame) || reference || frame?.cloud > 2) && (
           <p className="notice" role="status">
             {message}{' '}
             {reference &&
@@ -503,27 +607,15 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
             <h2>Super-resolution</h2>
             <span className="factor">4×</span>
           </div>
-          <div className="model-pick">
-            <Cpu size={21} />
-            <b>{names[model]}</b>
-            <span>{model === 'sen2sr' ? 'RGB + NIR' : 'RGB'}</span>
-            <CaretDown size={16} />
-            <select
-              aria-label="Super-resolution model"
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-            >
-              <option value="rgb">Real-ESRGAN · RGB</option>
-              <option value="sen2sr">SEN2SR Lite · RGB + NIR</option>
-              <option value="bicubic">Bicubic · baseline</option>
-            </select>
-          </div>
+          <ModelPicker {...{ model, setModel }} />
           <div className="runtime">
-            <i className={ready ? 'ok' : 'loading'} />
+            <i className={prediction.pixels ? 'ok' : frame && !prediction.error ? 'loading' : ''} />
             {prediction.provider ||
               prediction.stage ||
-              (prediction.error ? 'Unavailable' : 'Preparing…')}
-            {ready && prediction.ms != null && <span>{(prediction.ms / 1000).toFixed(2)} s</span>}
+              (prediction.error ? 'Unavailable' : !frame ? 'Awaiting image' : 'Preparing…')}
+            {prediction.pixels && prediction.ms != null && (
+              <span>{(prediction.ms / 1000).toFixed(2)} s</span>
+            )}
             <span>On device</span>
           </div>
         </div>
@@ -555,6 +647,7 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
       {point && (
         <Observations
           {...{ site, model, reference, notes, update }}
+          against={left}
           point={point.p}
           frame={point.frame}
           close={() => place(null)}
@@ -566,19 +659,61 @@ function Workbench({ site, sites, choose, model, setModel, notes, update }) {
 function App({ sites }) {
   const [site, setSite] = useState(
     () =>
+      initialPatch ||
       sites.find((s) => s.id === location.hash.slice(1)) ||
       sites.find((s) => preset && examples[s.id]?.id === preset) ||
       sites[0],
   )
-  const [model, setModel] = useState('rgb')
-  const [dialog, open] = useState(null)
-  const [notes, update] = useState(readNotes)
-  function choose(next) {
-    setSite(next)
+  const [model, changeModel] = useState(
+    Object.hasOwn(names, params.get('model')) ? params.get('model') : 'rgb',
+  )
+  const [against, changeLeft] = useState(
+    !preset && Object.hasOwn(names, params.get('against')) && params.get('against') !== model
+      ? params.get('against')
+      : '',
+  )
+  function setAgainst(value) {
+    changeLeft(value)
     const url = new URL(location.href)
-    url.searchParams.delete('example')
-    url.hash = next.id
+    if (value) url.searchParams.delete('example')
+    if (value) url.searchParams.set('against', value)
+    else url.searchParams.delete('against')
     history.replaceState(null, '', url)
+  }
+  const [dialog, open] = useState(params.get('map') === '1' ? 'map' : null)
+  const [notes, update] = useState(readNotes)
+  const [started, start] = useState(dialog !== 'map')
+  const [revision, refresh] = useState(0)
+  function setModel(value) {
+    if (value === against) setAgainst(model)
+    changeModel(value)
+    const url = new URL(location.href)
+    url.searchParams.set('model', value)
+    history.replaceState(null, '', url)
+  }
+  function closeMap() {
+    const url = new URL(location.href)
+    url.searchParams.delete('map')
+    history.replaceState(null, '', url)
+    open(null)
+    start(true)
+  }
+  function choose(next, selected = model) {
+    const url = new URL(location.href)
+    changeLeft('')
+    for (const key of ['map', 'example', 'lat', 'lon', 'against']) url.searchParams.delete(key)
+    url.hash = next.custom ? '' : next.id
+    if (next.custom) {
+      url.searchParams.set('lat', next.lat)
+      url.searchParams.set('lon', next.lon)
+    }
+    url.searchParams.set('model', selected)
+    history.replaceState(null, '', url)
+    setSite(next)
+    changeModel(selected)
+    if (next.custom) refresh((n) => n + 1)
+    open(null)
+    start(true)
     if (innerWidth < 900) scrollTo({ top: 0, behavior: 'smooth' })
   }
   return (
@@ -590,6 +725,10 @@ function App({ sites }) {
             Sentinel Lens<span>Super-resolution explorer</span>
           </div>
           <nav>
+            <button className="map-launch" onClick={() => open('map')}>
+              <MapTrifold size={18} />
+              Pick on map
+            </button>
             <button onClick={() => open('notes')} aria-label="Review notes">
               <Notebook size={18} />
               <span>Notes{notes.length ? ' (' + notes.length + ')' : ''}</span>
@@ -607,7 +746,13 @@ function App({ sites }) {
         </div>
       </header>
       <div className="shell">
-        <Workbench key={site.id} {...{ site, sites, choose, model, setModel, notes, update }} />
+        {started && (
+          <Workbench
+            key={site.id + revision}
+            {...{ site, sites, choose, model, setModel, notes, update, against, setAgainst }}
+            openMap={() => open('map')}
+          />
+        )}
         <footer>
           Contains modified Copernicus Sentinel data · Earth Search / AWS{' '}
           <button onClick={() => open('method')}>
@@ -615,6 +760,17 @@ function App({ sites }) {
           </button>
         </footer>
       </div>
+      {dialog === 'map' && (
+        <React.Suspense
+          fallback={
+            <div className="map-wait" role="status">
+              Loading map…
+            </div>
+          }
+        >
+          <PatchMap site={site} model={model} close={closeMap} run={choose} />
+        </React.Suspense>
+      )}
       {dialog === 'method' && <Method close={() => open(null)} />}
       {dialog === 'notes' && <Observations notes={notes} close={() => open(null)} />}
     </>

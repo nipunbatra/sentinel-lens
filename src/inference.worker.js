@@ -1,4 +1,4 @@
-import { W, H, inputFor, render } from './pixels'
+import { W, H, S, inputFor, render } from './pixels'
 import gpuWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 import cpuWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 
@@ -51,8 +51,12 @@ async function predict({ model, base, cpu }, input) {
     const provider = gpu ? 'WebGPU' : 'WASM'
     report('Running on ' + provider)
     const start = performance.now()
-    const image = new ort.Tensor('float32', input, [1, model === 'rgb' ? 3 : 4, H, W])
-    const { sr } = await sessions.get(id).run({ image })
+    const channels = model === 'sen2sr' ? 4 : 3
+    const image = new ort.Tensor('float32', input, [1, channels, H, W])
+    const session = sessions.get(id)
+    const output = await session.run({ [session.inputNames[0]]: image })
+    const sr = output[session.outputNames[0]]
+    if (sr.dims.join() !== [1, channels, H * S, W * S].join()) throw Error('Unexpected model output')
     const pixels = render(input, model, sr.data)
     image.dispose()
     sr.dispose()

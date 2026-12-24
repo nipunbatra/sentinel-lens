@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
 
@@ -45,6 +46,29 @@ class RGB(nn.Module):
         return F.pixel_shuffle(self.body(x), 4) + F.interpolate(
             x, scale_factor=4, mode="nearest"
         )
+
+
+class QuickSRNet(nn.Module):
+    """QuickSRNet Small 4x, Qualcomm AIMET Model Zoo (BSD-3-Clause)."""
+
+    def __init__(self):
+        super().__init__()
+        layers = []
+        for channels in (3, 32, 32):
+            layers.extend([nn.Conv2d(channels, 32, 3, padding=1), nn.Hardtanh(0, 1)])
+        self.cnn = nn.Sequential(*layers)
+        self.conv_last = nn.Conv2d(32, 48, 3, padding=1)
+
+    def forward(self, x):
+        return F.pixel_shuffle(self.conv_last(self.cnn(x)).clamp(0, 1), 4)
+
+
+class IgnoreOptimizer:
+    pass
+
+
+def plain_dict(*args):
+    return {}
 
 
 def export(model, name, n):
@@ -119,3 +143,33 @@ if __name__ == "__main__":
     (ROOT / "src/filter.json").write_text(
         json.dumps(torch.cat([k[-12:], k[:13]]).tolist()) + "\n"
     )
+
+    checkpoint = source(
+        "quick.pth",
+        "https://github.com/quic/aimet-model-zoo/releases/download/phase_2_january_artifacts/quicksrnet_small_4x_checkpoint_float32.pth.tar",
+        "e7666018b6aa9590f95b932c8ceb1869e976d93a2a632cf73484e27cc2768978",
+    )
+    # The archive also contains Adam training state. Discard it without
+    # instantiating the saved optimizer or using unrestricted pickle.
+    with torch.serialization.safe_globals(
+        [
+            (plain_dict, "collections.defaultdict"),
+            dict,
+            (IgnoreOptimizer, "torch.optim.adam.Adam"),
+        ]
+    ):
+        weights = torch.load(checkpoint, map_location="cpu", weights_only=True)[
+            "state_dict"
+        ]
+    quick = QuickSRNet()
+    quick.load_state_dict(weights)
+    export(quick, "quick", 3)
+    graph = source(
+        "srnet.onnx",
+        "https://huggingface.co/InfinitodeLTD/SRNet-x4-Upscaler/resolve/2422fa392a70623b0550a1dbf4fc38fb0135eb1b/onnx/srnet_x4.onnx",
+        "96c98e139f51329f93006a79f2dc80d3772314e52aafe939e67b24cc26eafc9b",
+    )
+    session = ort.InferenceSession(str(graph), providers=["CPUExecutionProvider"])
+    result = session.run(None, {"input": torch.rand(1, 3, H, W).numpy()})[0]
+    assert result.shape == (1, 3, 4 * H, 4 * W) and np.isfinite(result).all()
+    shutil.copyfile(graph, out / "srnet.onnx")

@@ -26,14 +26,16 @@ export function useScene(site, guided) {
     let saved
     const example = guided && !revision
     setPending('Checking catalog')
-    const preview = load(site, example ? site.dates[0] : site.dates.at(-1), signal)
-      .then((entry) => {
-        if (!signal.aborted) {
-          saved = entry
-          show(entry)
-        }
-      })
-      .catch(() => {})
+    const preview = !site.dates.length
+      ? Promise.resolve()
+      : load(site, example ? site.dates[0] : site.dates.at(-1), signal)
+          .then((entry) => {
+            if (!signal.aborted) {
+              saved = entry
+              show(entry)
+            }
+          })
+          .catch(() => {})
     async function refresh() {
       try {
         const recent = await catalog(site, AbortSignal.any([signal, AbortSignal.timeout(18000)]))
@@ -42,24 +44,47 @@ export function useScene(site, guided) {
         setDates([...map.values()].sort((a, b) => a.date.localeCompare(b.date)))
         await preview
         if (example && saved) return
-        for (const d of recent.slice(-6).reverse()) {
+        if (site.custom && !recent.length) {
+          setMessage('No recent Sentinel-2 tile covers this whole patch. Try a nearby location on land.')
+          return
+        }
+        const candidates = recent
+          .filter((d) => d.tileCloud <= 40)
+          .reverse()
+          .slice(0, 6)
+        if (site.custom && candidates.length < 6) {
+          const cloudy = recent.filter((d) => d.tileCloud > 40).sort((a, b) => a.tileCloud - b.tileCloud)
+          candidates.push(...cloudy.slice(0, 6 - candidates.length))
+        }
+        const budget = AbortSignal.timeout(120000)
+        let cloudy = false
+        for (const d of candidates) {
           if (signal.aborted) return
           if (saved && d.date < saved.date) break
-          setPending('Reading Sentinel-2')
-          const deadline = AbortSignal.timeout(50000)
+          setPending('Checking clouds · ' + d.date)
+          const deadline = AbortSignal.timeout(90000)
           try {
-            const entry = await load(site, d, AbortSignal.any([signal, deadline]), true, progress)
+            const entry = await load(
+              site,
+              d,
+              AbortSignal.any([signal, deadline, budget]),
+              true,
+              progress,
+            )
             if (!signal.aborted) show(entry)
             return
           } catch (err) {
-            if (deadline.aborted || err.name === 'TimeoutError') break
+            if (err.message === 'Clouds') cloudy = true
+            if (deadline.aborted || budget.aborted || err.name === 'TimeoutError') break
           }
         }
         if (!signal.aborted)
           setMessage(
             saved
               ? 'No usable recent scene loaded. Showing the saved snapshot.'
-              : 'No recent scene loaded. Try another date.',
+              : cloudy
+                ? 'Cloud or shadow obscured the recent passes we checked. Choose a date below to view one anyway.'
+                : 'Could not read a complete pass from S3. Try another date below or move the patch.',
           )
       } catch {
         await preview
@@ -67,7 +92,7 @@ export function useScene(site, guided) {
           setMessage(
             saved
               ? 'Live catalog unavailable. Showing the saved snapshot.'
-              : 'Unable to open this site. Try again.',
+              : 'The live catalog is unavailable. Check your connection and try again.',
           )
       } finally {
         if (!signal.aborted) setPending('')
@@ -84,7 +109,7 @@ export function useScene(site, guided) {
       const entry = await load(
         site,
         d,
-        AbortSignal.any([signal, AbortSignal.timeout(50000)]),
+        AbortSignal.any([signal, AbortSignal.timeout(90000)]),
         false,
         progress,
       )
@@ -102,7 +127,12 @@ export function useScene(site, guided) {
           return
         } catch {}
       }
-      if (!signal.aborted) setMessage('Could not load that pass. The displayed date is unchanged.')
+      if (!signal.aborted)
+        setMessage(
+          frame
+            ? 'Could not load that pass. The displayed date is unchanged.'
+            : 'Could not read that pass. Try another date or move the patch.',
+        )
     } finally {
       if (!signal.aborted) setPending('')
     }
@@ -158,7 +188,7 @@ export function usePrediction(site, frame, model, retry) {
           cube = await withNir(
             site,
             frame,
-            AbortSignal.any([controller.signal, AbortSignal.timeout(32000)]),
+            AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
           )
         } catch {
           if (!controller.signal.aborted) set({ key, error: true })

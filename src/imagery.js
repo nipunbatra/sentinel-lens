@@ -31,7 +31,9 @@ export async function catalog(site, signal) {
   const d = 0.001
   const query = new URLSearchParams({
     collections: collection,
-    bbox: [site.lon - d, site.lat - d, site.lon + d, site.lat + d].join(','),
+    bbox: [Math.max(-180, site.lon - d), site.lat - d, Math.min(180, site.lon + d), site.lat + d].join(
+      ',',
+    ),
     limit: 60,
   })
   const res = await fetch(root + '/search?' + query, { signal })
@@ -42,7 +44,14 @@ export async function catalog(site, signal) {
     const p = f.properties,
       cover = p['eo:cloud_cover'],
       date = p.datetime.slice(0, 10)
-    if (p['proj:epsg'] !== site.epsg || !f.assets.scl || !bounds(site, f.assets.red) || cover > 40)
+    if (
+      p['proj:epsg'] !== site.epsg ||
+      !Number.isFinite(cover) ||
+      (!site.custom && cover > 40) ||
+      !f.assets.scl ||
+      !bounds(site, f.assets.scl, 20) ||
+      !['red', 'green', 'blue'].every((b) => f.assets[b] && bounds(site, f.assets[b]))
+    )
       continue
     if (!dates.has(date) || dates.get(date).tileCloud > cover)
       dates.set(date, { date, item: f.id, tileCloud: cover, assets: f.assets })
@@ -96,6 +105,7 @@ async function remote(site, d, signal, auto, status) {
   if (auto && cloud > 2) throw Error('Clouds')
   const cube = new Uint16Array(3 * N)
   let done = 0
+  signal.throwIfAborted()
   status?.(done)
   await Promise.all(
     ['red', 'green', 'blue'].map(async (key, c) => {

@@ -6,12 +6,14 @@ import {
   CornersOut,
   CornersIn,
   Scan,
+  CaretDown,
   CaretLeft,
   CaretRight,
   StackSimple,
   GridFour,
   Crosshair,
 } from '@phosphor-icons/react'
+import { ModelOptions, names } from './ModelPicker'
 import { W, H, S } from './pixels'
 
 const clamp = (v, l, h) => Math.min(h, Math.max(l, v))
@@ -42,6 +44,10 @@ export default function Viewer({
   frame,
   site,
   model,
+  comparison,
+  left,
+  setAgainst,
+  setModel,
   mode,
   prediction,
   reference,
@@ -58,7 +64,9 @@ export default function Viewer({
   const [pos, split] = useState(48)
   const [full, expand] = useState(false)
   const [refState, setRef] = useState('loading')
-  const ready = !!prediction.pixels && (!reference || refState === 'ready')
+  const active = prediction.pixels && left ? comparison : prediction
+  const ready =
+    !!prediction.pixels && (!left || !!comparison.pixels) && (!reference || refState === 'ready')
   const { w, h } = size
   const base = Math.max(w / W, h / H)
   const width = base * W * view.z,
@@ -121,8 +129,9 @@ export default function Viewer({
     return Math.hypot(a[0] - b[0], a[1] - b[1])
   }
   function down(e) {
-    if (e.target.closest('button,.mix') || e.button !== 0) return
+    if (e.target.closest('button,select,.mix') || e.button !== 0) return
     const [x, y] = point(e)
+    if (marking && !ready) return
     if (marking) {
       onMark({ x: (x - w / 2 - view.x) / width + 0.5, y: (y - h / 2 - view.y) / height + 0.5 })
       return
@@ -152,8 +161,8 @@ export default function Viewer({
     touches.current.delete(e.pointerId)
     drag.current = null
   }
-  const label = reference ? '2018 reference' : 'Sentinel-2'
-  const result = model === 'bicubic' ? 'Bicubic' : 'Super-resolved'
+  const short = (id) => (id === 'quick' ? 'QuickSRNet' : names[id])
+  const label = comparison.pixels ? short(left) : 'Sentinel-2'
   return (
     <div
       ref={wrap}
@@ -167,7 +176,7 @@ export default function Viewer({
       onPointerUp={up}
       onPointerCancel={up}
       onDoubleClick={(e) => {
-        if (!e.target.closest('button,input') && !marking) {
+        if (!e.target.closest('button,input,select') && !marking) {
           const [x, y] = point(e)
           zoom(view.z >= 3 ? 0.25 : 2, x - w / 2, y - h / 2)
         }
@@ -187,7 +196,10 @@ export default function Viewer({
                   : {}
           }
         >
-          {frame && (!reference || refState !== 'ready') && (
+          {left && comparison.pixels && (
+            <Raster pixels={comparison.pixels} scale={S} style={imageStyle} />
+          )}
+          {frame && (!left || !comparison.pixels) && (!reference || refState !== 'ready') && (
             <Raster
               pixels={frame.pixels}
               scale={1}
@@ -207,16 +219,41 @@ export default function Viewer({
       </div>
       {frame && (
         <div className="layer-tags">
-          <span>
-            <GridFour size={16} />
-            {reference && refState !== 'ready' ? 'Sentinel-2' : label}
-            <b>{reference && refState === 'ready' ? '1 m' : '10 m'}</b>
-          </span>
+          {reference ? (
+            <span>
+              <GridFour size={16} />
+              {refState === 'ready' ? '2018 reference' : 'Sentinel-2'}
+              <b>{refState === 'ready' ? '1 m' : '10 m'}</b>
+            </span>
+          ) : (
+            <span className="tag-menu" title="Compare with Sentinel-2 or a second model">
+              <GridFour size={16} />
+              {label}
+              <b>{comparison.pixels ? '4×' : '10 m'}</b>
+              <CaretDown className="chevron" size={13} />
+              <select
+                aria-label="Compare against"
+                value={left}
+                onChange={(e) => setAgainst(e.target.value)}
+              >
+                <option value="">Sentinel-2 · 10 m</option>
+                <ModelOptions exclude={model} />
+              </select>
+            </span>
+          )}
           {ready && (
-            <span className="sr-tag">
+            <span className="sr-tag tag-menu" title="Change the prediction model">
               <StackSimple size={17} weight="bold" />
-              {mode === 'difference' ? 'Difference' : result}
+              {short(model)}
               <b>{mode === 'difference' ? '6× gain' : '4×'}</b>
+              <CaretDown className="chevron" size={13} />
+              <select
+                aria-label="Right layer model"
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+              >
+                <ModelOptions />
+              </select>
             </span>
           )}
         </div>
@@ -290,14 +327,15 @@ export default function Viewer({
       )}
       {!marking && !ready && (
         <div className="overlay-status" role="status">
-          {prediction.error ? (
+          {active.error ? (
             <button onClick={onRetry}>Inference failed · Retry</button>
           ) : reference && refState === 'error' ? (
             'Reference unavailable'
           ) : (
             <>
               <i />
-              {prediction.stage || (frame ? 'Opening image' : 'Loading scene')}…
+              {left && prediction.pixels && short(left) + ' · '}
+              {active.stage || (frame ? 'Opening image' : 'Loading scene')}…
             </>
           )}
         </div>

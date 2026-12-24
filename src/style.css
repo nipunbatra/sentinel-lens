@@ -1186,3 +1186,168 @@ textarea {
     padding-block: 6px;
   }
 }
+nav .map-launch {
+  color: var(--highlight);
+  background: #222c1c;
+  border: 1px solid #425234;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 550;
+}
+nav .map-launch:hover:not(:disabled) {
+  background: #313e25;
+}
+.location {
+  min-width: 0;
+}
+.location h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.patch-loading {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+  touch-action: auto;
+  background-color: #161b19;
+  background-image:
+    linear-gradient(#a4cc8109 1px, transparent 1px),
+    linear-gradient(90deg, #a4cc8109 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.patch-loading > svg {
+  color: var(--highlight);
+}
+.patch-loading strong {
+  font-size: 20px;
+  font-weight: 540;
+  letter-spacing: -0.6px;
+}
+.patch-loading p {
+  color: #b5bdb7;
+  line-height: 1.6;
+  font-size: 14px;
+  max-width: 365px;
+}
+.patch-loading div {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.patch-loading .primary {
+  margin: 0;
+}
+.model-pick b {
+  white-space: nowrap;
+}
+.model-pick:has(option[value='quick']:checked) span {
+  display: none;
+}
+.model-pick:has(option[value='quick']:checked) b {
+  margin-right: auto;
+}
+@media (max-width: 1120px) {
+  .brand span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  nav {
+    gap: 13px;
+  }
+  nav span,
+  nav a svg:last-child {
+    display: none;
+  }
+  nav a {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+@media (max-width: 640px) {
+  nav .map-launch {
+    padding: 6px 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  nav .map-launch svg {
+    width: 16px;
+  }
+  .brand {
+    white-space: nowrap;
+    font-size: 17px;
+    gap: 5px;
+  }
+  .brand img {
+    width: 23px;
+  }
+  nav {
+    gap: 11px;
+  }
+  .location h1 {
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (max-width: 389px) {
+  .brand {
+    font-size: 16px;
+  }
+  nav .map-launch {
+    padding: 6px;
+    font-size: 12px;
+  }
+  nav .map-launch svg {
+    display: none;
+  }
+  nav {
+    gap: 8px;
+  }
+}
+.map-wait {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #111b;
+  backdrop-filter: blur(3px);
+  z-index: 12;
+}
+button.outline:not(:focus-visible) {
+  outline: none;
+}
+.layer-tags .tag-menu {
+  position: relative;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.tag-menu select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.tag-menu:hover,
+.tag-menu:focus-within {
+  outline: 1px solid var(--highlight);
+}
+.layer-tags .chevron {
+  display: block;
+}
+@media (max-width: 400px) {
+  .layer-tags .tag-menu {
+    gap: 4px;
+    padding: 7px 6px;
+  }
+}
+@media (max-width: 350px) {
+  .layer-tags .tag-menu b {
+    display: none;
+  }
+}

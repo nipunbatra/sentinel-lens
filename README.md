@@ -1,16 +1,38 @@
 # Sentinel Lens
 
-[Open the explorer](https://nipunbatra.github.io/sentinel-lens/) · [Kochi storage tanks](https://nipunbatra.github.io/sentinel-lens/?example=tanks) · [Kuttanad field boundaries](https://nipunbatra.github.io/sentinel-lens/?example=fields)
+[Pick a patch on the map](https://nipunbatra.github.io/sentinel-lens/?map=1) · [Compare RGB models in Bengaluru](https://nipunbatra.github.io/sentinel-lens/?lat=12.97194&lon=77.59369&model=srnet&against=quick) · [Open the explorer](https://nipunbatra.github.io/sentinel-lens/) · [Kochi storage tanks](https://nipunbatra.github.io/sentinel-lens/?example=tanks) · [Kuttanad field boundaries](https://nipunbatra.github.io/sentinel-lens/?example=fields)
 
-Compare 10 m Sentinel-2 pixels with a 4× model prediction over eight sites in India. The browser reads the imagery and runs inference locally. GitHub Pages serves static files from the root of the `gh-pages` branch. There is no custom Actions workflow, server, API key, scheduled job or remote inference service.
+Compare 10 m Sentinel-2 pixels with a 4× model prediction over a patch you select or one of eight study sites in India. The browser reads the imagery and runs inference locally. GitHub Pages serves static files from the root of the `gh-pages` branch. There is no custom Actions workflow, server, API key, scheduled job or remote inference service.
+
+## Pick a patch
+
+Open **Pick on map**. Enter a place name, press Search and choose a match, or paste decimal latitude and longitude such as `-33.8688, 151.2093`. Click to recenter or drag the map under the frame. Use the globe to zoom out and **Fit patch** to return to the selection. Pick a model and choose **Run on patch**.
+
+The projected frame stays **2.88 × 1.92 km** as you zoom. The center snaps to the nearest 20 m UTM grid point to align the visible bands and scene classification. Coordinates in the URL are the requested center. The URL also preserves the model pair. Reopening a link searches for a recent acquisition, so record the item ID in Notes to identify an exact pass.
+
+Map patches always use the live catalog. There is no saved substitute. The selector accepts centers from 80° S to below 84° N. The usable area depends on Sentinel coverage and on finding one complete acquisition in the selected UTM zone. Open water, tile edges, high latitudes, clouds, or slow S3 reads can leave a patch without an automatic result. Try a specific date or move the frame. Percentages in the date menu describe the **whole tile**. The percentage below an opened image describes the **patch**.
+
+The basemap uses [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles for navigation only. Place names are sent to [Open-Meteo / GeoNames](https://open-meteo.com/en/docs/geocoding-api) on explicit search. Decimal coordinate searches are parsed locally. Map tile requests, Earth Search queries and S3 reads reveal the viewed area to those providers. Model inputs and feature notes stay on the device.
 
 ## Try a comparison
 
-1. Pick a location. The viewer opens a saved snapshot while it checks Earth Search. **Live S3** means the browser has read a Sentinel acquisition from the public collection. Look at **Acquired** for its date. Clouds and catalog delays can leave a location without a recent usable pass.
+1. Pick a location. For a study site, the viewer opens a saved snapshot while it checks Earth Search. **Live S3** means the browser has read a Sentinel acquisition from the public collection. Look at **Acquired** for its date. Clouds and catalog delays can leave a location without a recent usable pass.
 2. Drag the divider. Select Blend for an opacity slider or Difference for absolute display RGB differences at 6× gain. Zoom, then drag to pan. Double-click to zoom and use the target icon to reset. Both layers use the same projected extent.
-3. Choose Real-ESRGAN, SEN2SR Lite or bicubic. The PNG download contains the entire 1152 × 768 displayed prediction without labels, map controls or a geotransform.
+3. Select the right layer to change the main model. Select the left layer to compare against Sentinel-2 or another model on the very same acquisition. Both choices follow the date slider. Choosing the left model on the right swaps the two. The PNG download contains the entire 1152 × 768 right-hand prediction without labels, map controls or a geotransform.
 4. Use the date picker, arrow buttons or time slider. The stops are acquisitions with equal spacing, so the time between adjacent stops varies. A saved date can be years away from the next stop.
 5. In Kochi or Kuttanad, select **Compare 2018 reference**. Sentinel-2B passed on 3 February and the independent imagery was acquired on 1 February. Moving the timeline changes the model input and keeps the reference fixed. The guided links open these saved pairs directly.
+
+## Models
+
+| Model | Input | What it does |
+| --- | --- | --- |
+| [QuickSRNet Small](https://github.com/quic/aimet-model-zoo/tree/develop/aimet_zoo_torch/quicksrnet) | Display RGB | Small general-image CNN. The 132 KiB ONNX download makes it a useful first choice for phones. |
+| [SRNet](https://huggingface.co/InfinitodeLTD/SRNet-x4-Upscaler) | Display RGB | General-image residual network trained on bicubic degradations. Adds a learned correction to bicubic interpolation. |
+| [Real-ESRGAN general-x4v3](https://github.com/xinntao/Real-ESRGAN) | Display RGB | General-image restoration model. Check for invented texture or merged objects. |
+| [SEN2SR Lite](https://github.com/ESAOpenSR/SEN2SR) | RGB + near-infrared reflectance | Sentinel-specific CNN with a frequency constraint. Requires a fourth band on live images. |
+| Bicubic | Display RGB | Non-neural control with no model download. |
+
+All output layers have the same grid. Comparing SEN2SR Lite with the RGB models changes both the network and its inputs. A disagreement identifies a useful place to inspect, without establishing which prediction is correct.
 
 ## What to look for
 
@@ -22,7 +44,7 @@ The output has **2.5 m grid spacing**. A model can generate plausible details th
 
 ## How it works
 
-- The browser requests up to 60 recent [Earth Search](https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a) items. It selects the site's UTM zone, rejects partial tiles, filters to at most 40% tile cloud and selects one candidate per day. It checks local cloud and shadow using the 20 m scene classification layer. Automatic loading tries up to six dates at least as recent as the startup snapshot with at most 2% flagged pixels. Manual selection allows clouds. The catalog can omit newer locally clear views in cloudy tiles.
+- The browser requests up to 60 recent [Earth Search](https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a) items. It selects the site's UTM zone, rejects partial tiles, selects the least cloudy qualifying tile per day and prioritizes tiles with at most 40% tile cloud. Map patches also retain cloudier tiles and use the least cloudy of them to fill any remaining automatic attempts. It checks local cloud and shadow using the 20 m scene classification layer. Automatic loading tries up to six dates at least as recent as the startup snapshot with at most 2% flagged pixels. Manual selection allows clouds. Study sites omit tiles with more than 40% cloud from the live timeline.
 - [GeoTIFF.js](https://geotiffjs.github.io/) reads small byte ranges from S3. A crop covers 2.88 × 1.92 km on a 288 × 192 grid. Red, green and blue use the STAC reflectance scale and offset, clipped to [0, 1]. B08 is requested for live SEN2SR Lite inference only. The fixed display curve is `clip((reflectance − 0.018) / 0.263, 0, 1)^0.76`. The viewer displays input pixels with nearest-neighbor scaling.
 - [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html) runs in a worker. The app prefers the WebGPU execution provider and can fall back to single-threaded WebAssembly. Individual operators may run on CPU. Use [WASM mode](https://nipunbatra.github.io/sentinel-lens/?engine=wasm) to force the CPU path. Runtime files and the chosen model are cached with the browser Cache API when available. Clearing site data or storage eviction requires a fresh download.
 - Real-ESRGAN general-x4v3 takes three channels of display RGB. SEN2SR Lite takes four bands of reflectance. Its fused CNN runs in ONNX, followed by a separable 25-tap spatial approximation of the released frequency constraint on the three displayed bands. Edge samples are clamped, so results can differ near the border. Bicubic uses Catmull–Rom interpolation of display RGB.
@@ -53,12 +75,15 @@ python3.12 -m venv .venv
 .venv/bin/python pipeline/reference.py
 ```
 
-The exporter checks source hashes, exports the fixed-size graphs and compares predictions to PyTorch. The reference script only creates missing views. It reads open GeoTIFFs, reprojects them to each site's grid and saves WebP crops.
+The exporter checks source hashes and compares each converted fixed-size graph to PyTorch. SRNet uses its published ONNX graph directly after a shape and finiteness check. The reference script only creates missing views. It reads open GeoTIFFs, reprojects them to each site's grid and saves WebP crops.
 
 ## Data and credits
 
 - Contains modified Copernicus Sentinel data (2018, 2026 and the acquisition years shown for live reads). [Sentinel-2 Cloud-Optimized GeoTIFFs on AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/) were accessed on 24 December 2026 through Element 84 Earth Search for the packaged samples.
 - © DigitalGlobe Open Data / Open Imagery Network contributors, via [OpenAerialMap](https://openaerialmap.org/). [Kochi source](https://oin-hotosm-temp.s3.amazonaws.com/5b77874a617525f2885dac82/0/5b77874a617525196c5dac83_meta.json) and [Kuttanad source](https://oin-hotosm-temp.s3.amazonaws.com/5b777b2f61752568525dac7e/0/5b777b2f617525e29a5dac7f_meta.json) are listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 1 February 2018 imagery was cropped, reprojected from its approximately 0.5 m source to 1 m pixels and compressed.
+- Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) for deployments. [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) uses [GeoNames](https://www.geonames.org/). This research demo uses the free non-commercial service.
+- [QuickSRNet Small ×4](https://github.com/quic/aimet-model-zoo/blob/1bd2bf5b17cdda9251437c444009b29e1a25054b/aimet_zoo_torch/quicksrnet/model/model_cards/quicksrnet_small_4x_w8a8.json) by Qualcomm Innovation Center, pre-optimization float weights converted to ONNX. [BSD-3-Clause notice](public/models/QuickSRNet-LICENSE.txt).
+- [SRNet ×4](https://huggingface.co/InfinitodeLTD/SRNet-x4-Upscaler/tree/2422fa392a70623b0550a1dbf4fc38fb0135eb1b) by Infinitode LTD. [MIT notice](public/models/SRNet-LICENSE.txt).
 - [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0) by Xintao Wang and collaborators, general-x4v3 weights converted to ONNX. [BSD-3-Clause notice](public/models/Real-ESRGAN-LICENSE.txt).
 - [ESA OpenSR SEN2SR](https://github.com/ESAOpenSR/SEN2SR) and [tacofoundation/SEN2SR](https://huggingface.co/tacofoundation/SEN2SR/tree/469e9b3a049f9320ba66b3a39b9655dbd31480b3/SEN2SRLite/NonReference_RGBN_x4) RGBN ×4 Lite model, [CC0](public/models/SEN2SR-CC0.txt). Converted to ONNX with the filtering adaptation described above.
 - [ONNX Runtime notice](public/models/ONNX-Runtime-LICENSE.txt) and [front-end dependency licenses](https://nipunbatra.github.io/sentinel-lens/third-party.md).
