@@ -15,6 +15,9 @@ export function useScene(site, guided) {
     setMessage('')
     return active.current.signal
   }
+  function progress(done) {
+    setPending('Reading RGB · ' + done + '/3')
+  }
   function show(entry) {
     setFrame({ ...entry, pixels: original(entry.cube) })
   }
@@ -43,17 +46,13 @@ export function useScene(site, guided) {
           if (signal.aborted) return
           if (saved && d.date < saved.date) break
           setPending('Reading Sentinel-2')
+          const deadline = AbortSignal.timeout(50000)
           try {
-            const entry = await load(
-              site,
-              d,
-              AbortSignal.any([signal, AbortSignal.timeout(45000)]),
-              true,
-            )
+            const entry = await load(site, d, AbortSignal.any([signal, deadline]), true, progress)
             if (!signal.aborted) show(entry)
             return
           } catch (err) {
-            if (err.name === 'TimeoutError') break
+            if (deadline.aborted || err.name === 'TimeoutError') break
           }
         }
         if (!signal.aborted)
@@ -82,7 +81,13 @@ export function useScene(site, guided) {
     const signal = start()
     setPending(d.assets ? 'Reading Sentinel-2' : 'Opening snapshot')
     try {
-      const entry = await load(site, d, AbortSignal.any([signal, AbortSignal.timeout(45000)]))
+      const entry = await load(
+        site,
+        d,
+        AbortSignal.any([signal, AbortSignal.timeout(50000)]),
+        false,
+        progress,
+      )
       if (!signal.aborted) show(entry)
     } catch {
       if (signal.aborted) return

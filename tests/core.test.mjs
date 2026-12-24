@@ -54,3 +54,34 @@ test('SEN2SR low-pass correction preserves a constant reflectance field', () => 
   const fixed = constrain(new Float32Array(N).fill(0.1), new Float32Array(N * S * S).fill(0.8))
   assert.ok(fixed.every((v) => Math.abs(v - 0.1) < 0.00001))
 })
+
+import { readRange } from '../src/range.js'
+test('A broken S3 connection resumes at the first missing byte', async () => {
+  const seen = []
+  const stub = async (_, opt) => {
+    seen.push(opt.headers.Range)
+    if (seen.length === 1) {
+      let first = true
+      const stream = new ReadableStream({
+        pull(c) {
+          if (first) {
+            first = false
+            c.enqueue(new Uint8Array([2, 3]))
+          } else c.error(Error('Interrupted'))
+        },
+      })
+      return new Response(stream, { status: 206, headers: { 'Content-Length': '5' } })
+    }
+    return new Response(new Uint8Array([4, 5, 6]), { status: 206, headers: { 'Content-Length': '3' } })
+  }
+  const r = await readRange('example', { Range: 'bytes=20-24' }, new AbortController().signal, stub)
+  assert.deepEqual(seen, ['bytes=20-24', 'bytes=22-24'])
+  assert.deepEqual([...new Uint8Array(await r.getData())], [2, 3, 4, 5, 6])
+})
+test('A cancelled scene starts no additional network requests', async () => {
+  let count = 0
+  await assert.rejects(() =>
+    readRange('example', { Range: 'bytes=20-24' }, AbortSignal.abort(), () => count++),
+  )
+  assert.equal(count, 0)
+})

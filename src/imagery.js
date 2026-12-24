@@ -1,3 +1,4 @@
+import { readRange } from './range.js'
 import { W, H, N } from './pixels.js'
 const collection = 'sentinel-2-c1-l2a'
 const root = 'https://earth-search.aws.element84.com/v1'
@@ -57,29 +58,7 @@ async function band(asset, window, signal) {
     throw Error('Invalid asset')
   const client = {
     url: url.href,
-    async request({ headers }) {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        signal.throwIfAborted()
-        try {
-          const timeout = AbortSignal.timeout([11000, 15000, 18000][attempt])
-          const response = await fetch(url, { headers, signal: AbortSignal.any([signal, timeout]) })
-          if (response.status !== 206) {
-            await response.body?.cancel()
-            throw Error('Byte range unavailable')
-          }
-          const data = await response.arrayBuffer()
-          return {
-            ok: true,
-            status: 206,
-            getHeader: (name) => response.headers.get(name),
-            getData: async () => data,
-          }
-        } catch (error) {
-          signal.throwIfAborted()
-          if (attempt === 2) throw error
-        }
-      }
-    },
+    request: ({ headers }) => readRange(url, headers, signal),
   }
   const tiff = await fromCustomClient(client, { blockSize: 16384, allowFullFile: false }, signal)
   const img = await tiff.getImage()
@@ -105,7 +84,7 @@ export async function withNir(site, frame, signal) {
   cube.set(await reflectance(site, frame.assets.nir, signal), 3 * N)
   return cube
 }
-async function remote(site, d, signal, auto) {
+async function remote(site, d, signal, auto, status) {
   const { assets } = d
   const scl = await band(assets.scl, bounds(site, assets.scl, 20), signal)
   let bad = 0
@@ -116,14 +95,17 @@ async function remote(site, d, signal, auto) {
   const cloud = (100 * bad) / scl.length
   if (auto && cloud > 2) throw Error('Clouds')
   const cube = new Uint16Array(3 * N)
+  let done = 0
+  status?.(done)
   await Promise.all(
     ['red', 'green', 'blue'].map(async (key, c) => {
       cube.set(await reflectance(site, assets[key], signal), N * c)
+      if (!signal.aborted) status?.(++done)
     }),
   )
   return { ...d, cloud, live: true, cube }
 }
-export async function load(site, d, signal, auto = false) {
+export async function load(site, d, signal, auto = false, status) {
   const key = [site.id, d.item, !!d.assets].join('/')
   if (cache.has(key)) {
     const entry = cache.get(key)
@@ -131,8 +113,14 @@ export async function load(site, d, signal, auto = false) {
     return entry
   }
   let entry
-  if (d.assets) entry = await remote(site, d, signal, auto)
-  else {
+  if (d.assets) {
+    const pending = new AbortController()
+    try {
+      entry = await remote(site, d, AbortSignal.any([signal, pending.signal]), auto, status)
+    } finally {
+      pending.abort()
+    }
+  } else {
     const r = await fetch('./scenes/' + site.id + '/' + d.item + '.bin', { signal })
     if (!r.ok) throw Error('Snapshot unavailable')
     const cube = new Uint16Array(await r.arrayBuffer())
