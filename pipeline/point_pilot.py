@@ -26,10 +26,20 @@ files = [
 ]
 random.Random(42).shuffle(files)
 runs = {}
+if result.exists() and "--resume" in sys.argv:
+    previous = json.loads(result.read_text())
+    assert previous["model"] == MODEL and previous["revision"] == REVISION
+    runs = previous["runs"]
 for file, target in files:
     text = prompt.format(targets[target])
     if cues:
         text = text.replace("Output only", hints[target] + " Output only")
+    if file.stem in runs:
+        assert previous["prompt"] == text
+        assert (
+            runs[file.stem]["sha256"] == hashlib.sha256(file.read_bytes()).hexdigest()
+        )
+        continue
     txt = apply_chat_template(
         proc, model.config, text, num_images=1, enable_thinking=False
     )

@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react'
+import { DownloadSimple, Crosshair, ArrowsOut, X } from '@phosphor-icons/react'
+import Performance from './Performance.jsx'
 import {
-  DownloadSimple,
-  ArrowUpRight,
-  Crosshair,
-  ArrowRight,
-  ArrowsOut,
-  X,
-} from '@phosphor-icons/react'
-import { matchCenters, methods, limits, parsePoints } from './pointScore.js'
+  matchCenters,
+  methods,
+  methodKeys,
+  temporal,
+  metrics,
+  pct,
+  limits,
+  parsePoints,
+} from './pointScore.js'
 import MapLayer from './MapLayer'
 import './detection.css'
 
@@ -23,10 +26,10 @@ const get = async (id) => {
 
 // Visual context only. The chip centre is rounded and the map date is unknown.
 // Keep the hosted map separate from the scored image data.
-function KilnContext({ site }) {
+function WorldContext({ site }) {
   const el = React.useRef(null)
   const [w, resize] = useState(0)
-  const [lat, lon] = site.source.replace('.png', '').split('_').map(Number)
+  const [lat, lon] = site.center ?? site.source.replace('.png', '').split('_').map(Number)
   React.useLayoutEffect(() => {
     const observer = new ResizeObserver(() => resize(el.current.clientWidth))
     observer.observe(el.current)
@@ -49,7 +52,8 @@ function KilnContext({ site }) {
       <div ref={el} className="object-photo context-map">
         {w > 0 && <MapLayer source="world" view={view} />}
       </div>
-      <div className="object-stats">Approximate area · Unscored</div>
+      <div className="object-stats">Esri · Visual context only</div>
+      <span className="context-note">Date unknown · Unscored</span>
     </div>
   )
 }
@@ -84,14 +88,6 @@ function Points({ scene, points, score, labels, selected }) {
     </svg>
   )
 }
-function download(data) {
-  const url = URL.createObjectURL(new Blob([data], { type: 'text/csv' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'sentinel-lens-detections.csv'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 3000)
-}
 function Lab({ db }) {
   const [split, group] = useState(query.get('site')?.startsWith('yard') ? 'kilns' : 'kochi')
   const [id, set] = useState(query.get('site'))
@@ -102,6 +98,9 @@ function Lab({ db }) {
       : query.get('reader') === 'flash' && split === 'kochi'
         ? 'flash'
         : 'qwen',
+  )
+  const [scope, setScope] = useState(() =>
+    ['available', 'patch'].includes(query.get('scope')) ? query.get('scope') : 'paired',
   )
   const [sensitivity, shift] = useState(() =>
     ['0', '2'].includes(query.get('tolerance')) ? Number(query.get('tolerance')) : 1,
@@ -116,17 +115,14 @@ function Lab({ db }) {
   const { sites, readers } = db[split]
   const site = sites.find((s) => s.id === id) || sites[0]
   const tank = site.target === 'tank'
-  const list = tank ? Object.keys(methods) : ['native', 'bicubic', 'plus']
-  const sr =
-    list.includes(method) && !['native', 'reference'].includes(method)
-      ? method
-      : tank
-        ? 'opensr'
-        : 'plus'
+  const list = methodKeys[site.target]
+  const choices = list.slice(2)
+  const sr = choices.includes(method) ? method : tank ? 'opensr' : 'plus'
   const radius = limits[site.target][sensitivity]
   const reader = readers[vision] || readers.qwen
   const selected = Number.isInteger(spot) && site.marks[spot] ? spot : -1
-  const panels = tank ? ['native', 'reference', sr] : ['native', 'bicubic', 'plus']
+  const base = temporal.has(sr) && sr !== 'l1c' ? 'l1c' : 'native'
+  const panels = tank ? [base, 'reference', sr] : ['native', 'bicubic', sr]
   const url = (k) => root + site.id + '-' + k + '.png'
   const getScore = (k) => {
     const points = reader.runs[site.id + '-' + k]?.points
@@ -141,10 +137,12 @@ function Lab({ db }) {
     url.searchParams.set('method', sr)
     url.searchParams.set('reader', vision)
     url.searchParams.set('tolerance', sensitivity)
+    if (scope !== 'paired') url.searchParams.set('scope', scope)
+    else url.searchParams.delete('scope')
     if (selected >= 0) url.searchParams.set('label', selected + 1)
     else url.searchParams.delete('label')
     history.replaceState(null, '', url)
-  }, [site.id, sr, vision, sensitivity, selected])
+  }, [site.id, sr, vision, sensitivity, selected, scope])
   useEffect(() => {
     attempt(null)
     edit('')
@@ -167,54 +165,15 @@ function Lab({ db }) {
     read('qwen')
     shift(1)
   }
-  function csv() {
-    const rows = [
-      [
-        'site',
-        'source',
-        'reader',
-        'variant',
-        'method',
-        'radius_m',
-        'labels',
-        'predictions',
-        'matches',
-        'misses',
-        'extras',
-        'points_xy_1000',
-        'matched_label_ids_1_based',
-      ],
-    ]
-    for (const { sites, readers } of Object.values(db))
-      for (const s of sites)
-        for (const [variant, r] of Object.entries(readers))
-          for (const k in methods) {
-            const points = r.runs[s.id + '-' + k]?.points
-            if (!points) continue
-            for (const rad of limits[s.target]) {
-              const t = matchCenters(s, points, rad)
-              rows.push([
-                s.id,
-                s.source,
-                r.model,
-                variant,
-                k,
-                rad,
-                s.marks.length,
-                points.length,
-                t.hit,
-                t.miss,
-                t.extra,
-                points.map((p) => p.join(' ')).join('|'),
-                t.prediction.map((j) => (j < 0 ? '-' : j + 1)).join('|'),
-              ])
-            }
-          }
-    download(
-      rows
-        .map((r) => r.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
-        .join('\r\n'),
-    )
+  useEffect(() => {
+    if (location.hash === '#scores') document.getElementById('scores')?.scrollIntoView()
+  }, [])
+  function chooseMethod(key) {
+    change(key)
+    const url = new URL(location.href)
+    url.hash = ''
+    history.replaceState(null, '', url)
+    document.querySelector('.obj-bar').scrollIntoView({ block: 'start' })
   }
   function image(k, p, sc, draw) {
     return (
@@ -226,11 +185,12 @@ function Lab({ db }) {
   }
   function card(k) {
     const { points, score } = getScore(k)
+    const stats = score && metrics(score)
     return (
       <div key={k} className="object-card">
         <div className="object-title">
           <strong>{methods[k]}</strong>
-          <span>{k === 'native' ? '10 m' : k === 'reference' ? '1 m' : '4×'}</span>
+          <span>{k === 'native' || k === 'l1c' ? '10 m' : k === 'reference' ? '1 m' : '4×'}</span>
         </div>
         <button aria-label={'Enlarge ' + methods[k]} onClick={() => focus(k)}>
           {image(k, points, score, overlay)}
@@ -250,6 +210,17 @@ function Lab({ db }) {
               <em>{score.extra} extra</em>
             </>
           )}
+        </div>
+        <div className="card-pr">
+          <span>
+            P <b>{pct(stats?.precision)}</b>
+          </span>
+          <span>
+            R <b>{pct(stats?.recall)}</b>
+          </span>
+          <span>
+            F1 <b>{pct(stats?.f1)}</b>
+          </span>
         </div>
       </div>
     )
@@ -277,10 +248,12 @@ function Lab({ db }) {
             <h1>Detection lab</h1>
             <p>Does super-resolution help a vision-language model find individual objects?</p>
           </div>
-          <button className="outline" onClick={csv}>
-            <DownloadSimple size={16} />
-            Export all scores
-          </button>
+          <div className="score-actions">
+            <a href="#scores">Compare scores ↓</a>
+            <a className="outline" href="./lab/scores.csv" download="sentinel-lens-detections.csv">
+              <DownloadSimple size={16} /> Export all scores
+            </a>
+          </div>
         </div>
         <div className="obj-bar">
           <div className="obj-tabs">
@@ -305,15 +278,13 @@ function Lab({ db }) {
               </option>
             ))}
           </select>
-          {tank && (
-            <select aria-label="Reconstruction" value={sr} onChange={(e) => change(e.target.value)}>
-              {list.slice(2).map((k) => (
-                <option key={k} value={k}>
-                  {methods[k]}
-                </option>
-              ))}
-            </select>
-          )}
+          <select aria-label="Reconstruction" value={sr} onChange={(e) => change(e.target.value)}>
+            {choices.map((k) => (
+              <option key={k} value={k}>
+                {methods[k]}
+              </option>
+            ))}
+          </select>
           <select
             aria-label="Vision model"
             value={vision}
@@ -363,9 +334,9 @@ function Lab({ db }) {
                 : 'Saved predictions · One image per request'}
           </span>
         </div>
-        <div className={'obj-panes' + (!tank ? ' with-map' : '')}>
-          {card('native')}
-          {!tank && <KilnContext site={site} key={site.id} />}
+        <div className="obj-panes with-map">
+          {card(base)}
+          <WorldContext site={site} key={site.id} />
           {panels.slice(1).map(card)}
         </div>
         <div className="obj-caption">
@@ -374,10 +345,22 @@ function Lab({ db }) {
           </span>
           <span>
             {tank
-              ? 'Sentinel-2 · 3 Feb 2018   /   © DigitalGlobe via OIN · 1 Feb 2018'
+              ? '© DigitalGlobe via OIN · 1 Feb 2018   /   Sentinel-2 anchor · 3 Feb 2018'
               : 'Map date unknown · Unregistered context only · Scores use chip annotations'}
           </span>
         </div>
+        {temporal.has(sr) && (
+          <p className="pr-stack">
+            {sr.endsWith('rep')
+              ? 'Repeated control · The same 3 February 2018 L1C image fills all eight inputs.'
+              : sr === 'satlas8' || sr === 'highres8'
+                ? 'Eight L1C dates from 28 December 2017 to 26 February 2018.'
+                : sr === 'satlas4'
+                  ? 'Four L1C dates from 24 January to 23 February 2018.'
+                  : 'Single L1C date · 3 February 2018.'}{' '}
+            Compare with the L1C baselines below.
+          </p>
+        )}
         {site.marks.length > 0 && (
           <div className="obj-check">
             <label>
@@ -415,62 +398,10 @@ function Lab({ db }) {
             )}
           </div>
         )}
-        <div className="obj-analysis">
-          <div>
-            <h2>What did the model find?</h2>
-            <p>
-              {tank
-                ? 'The target is a white circular tank roof. A reference photo and each reconstruction went through the same model separately. The roof marks are provisional.'
-                : 'The target is a brick kiln, regardless of type. This trial uses original SentinelKilnDB RGB chips and the centres of their annotated boxes. World Imagery shows the vicinity for visual inspection only. The dataset has no paired high-resolution photo. An unlabelled object may be a missed annotation.'}
-            </p>
-            <p>
-              Each prediction can match one label within {radius} m. Change the radius to see which
-              results depend on precise alignment. The counts come from saved model responses.
-              Dashes indicate unscored replies or missing runs. Scoring runs in your browser.
-            </p>
-            <div className="obj-links">
-              <a href={protocol}>
-                Protocol and source files <ArrowUpRight />
-              </a>
-              <a href={tank ? '?lab=tanks' : './talk/#13'}>
-                {tank ? 'Eight-date comparison' : 'Kiln gallery'} <ArrowRight />
-              </a>
-            </div>
-          </div>
-          <div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Input</th>
-                  <th>Points</th>
-                  <th>Matches</th>
-                  <th>Misses</th>
-                  <th>Extra</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((k) => {
-                  const { points, score } = getScore(k)
-                  return (
-                    <tr key={k} className={k === sr ? 'active' : ''}>
-                      <td>
-                        {tank && list.indexOf(k) > 1 ? (
-                          <button onClick={() => change(k)}>{methods[k]} ↗</button>
-                        ) : (
-                          methods[k]
-                        )}
-                      </td>
-                      <td>{points?.length ?? '–'}</td>
-                      <td>{score?.hit ?? '–'}</td>
-                      <td>{score?.miss ?? '–'}</td>
-                      <td>{score?.extra ?? '–'}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Performance
+          {...{ sites, reader, site, vision, radius, sr, scope, setScope }}
+          onPick={chooseMethod}
+        />
         <section className="obj-try" id="try">
           <div>
             <h2>Try another model</h2>
@@ -527,7 +458,17 @@ function Lab({ db }) {
               <span role="status">
                 {issue ||
                   (check &&
-                    check.hit + ' matched · ' + check.miss + ' missed · ' + check.extra + ' extra')}
+                    check.hit +
+                      ' matched · ' +
+                      check.miss +
+                      ' missed · ' +
+                      check.extra +
+                      ' extra · Precision ' +
+                      pct(metrics(check).precision) +
+                      ' · Recall ' +
+                      pct(metrics(check).recall) +
+                      ' · F1 ' +
+                      pct(metrics(check).f1))}
               </span>
             </div>
           </div>

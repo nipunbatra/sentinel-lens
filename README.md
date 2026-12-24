@@ -2,6 +2,8 @@
 
 [**Open the explorer**](https://nipunbatra.github.io/sentinel-lens/) · [**One-minute tour**](https://nipunbatra.github.io/sentinel-lens/lab/watch.html) · [**Detection lab**](https://nipunbatra.github.io/sentinel-lens/?lab=detect) · [**Lab slides**](https://nipunbatra.github.io/sentinel-lens/lab/) · [Detection protocol, results and code](DETECTION.md)
 
+[**Roof precision and recall**](https://nipunbatra.github.io/sentinel-lens/?lab=detect&method=satlas8#scores) · [**Kiln precision and recall**](https://nipunbatra.github.io/sentinel-lens/?lab=detect&site=yard3&method=srnet#scores) · [All methods CSV](public/lab/precision-recall.csv)
+
 The explorer opens the high-resolution reference, Sentinel-2 and one reconstruction side by side. Select a location from the title, or use Pick on map. The first and third pane headers change the reference and reconstruction. The timeline below moves all Sentinel inputs together. Kochi and Kuttanad start on the matched 2018 week. Refresh searches for newer passes. Other sites use a live World Imagery embed for context where available. The detection lab scores saved vision-language responses locally. Select an individual roof or kiln to follow its matches and share its link.
 
 [**Kochi multi-date study**](https://nipunbatra.github.io/sentinel-lens/?lab=tanks) · [**Linked case presentation**](https://nipunbatra.github.io/sentinel-lens/talk/) · [Study design and results](STUDY.md)

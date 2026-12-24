@@ -624,6 +624,696 @@
       ],
       "answer": "```json\n[\n\t{\"point_2d\": [408, 202], \"label\": \"brick kiln\"}\n]\n```",
       "sha256": "a48395e8d68d39c4c96e3cf04ef797cf8fa51956df527a8f8aad2f311647b392"
+    },
+    "yard7-rgb": {
+      "points": [
+        [
+          171,
+          280
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [171, 280], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "c32569402de148d89aad609e1bc947c62f631447b3fd7620973f70e10282981e"
+    },
+    "yard2-quick": {
+      "points": [
+        [
+          75,
+          754
+        ],
+        [
+          235,
+          804
+        ],
+        [
+          50,
+          884
+        ],
+        [
+          580,
+          634
+        ],
+        [
+          440,
+          554
+        ],
+        [
+          175,
+          494
+        ],
+        [
+          490,
+          154
+        ],
+        [
+          735,
+          524
+        ],
+        [
+          750,
+          674
+        ],
+        [
+          785,
+          974
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [75, 754], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [235, 804], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [50, 884], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [580, 634], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [440, 554], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [175, 494], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [490, 154], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [735, 524], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [750, 674], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [785, 974], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "a8c32ad9c741358e923ee8068ae00695c7e6894b51895b1fae82fb47bb63c925"
+    },
+    "yard5-quick": {
+      "points": [
+        [
+          401,
+          321
+        ],
+        [
+          521,
+          401
+        ],
+        [
+          741,
+          481
+        ],
+        [
+          911,
+          581
+        ],
+        [
+          931,
+          701
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [401, 321], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [521, 401], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [741, 481], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [911, 581], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [931, 701], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "5266a96cfe0fb1f6168c50075b014ee3e01051346e9afc8c5b746f1c19cc2918"
+    },
+    "yard8-rgb": {
+      "points": [
+        [
+          642,
+          112
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [642, 112], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "e2617c7d147b95a50083f807936fe11cab513047849e3a5e8c94bf854605adb2"
+    },
+    "yard0-rgb": {
+      "points": [
+        [
+          362,
+          800
+        ],
+        [
+          240,
+          920
+        ],
+        [
+          114,
+          960
+        ],
+        [
+          382,
+          950
+        ],
+        [
+          552,
+          880
+        ],
+        [
+          642,
+          740
+        ],
+        [
+          832,
+          820
+        ],
+        [
+          952,
+          640
+        ],
+        [
+          742,
+          600
+        ],
+        [
+          482,
+          640
+        ],
+        [
+          362,
+          670
+        ],
+        [
+          582,
+          570
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [362, 800], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [240, 920], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [114, 960], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [382, 950], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [552, 880], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [642, 740], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [832, 820], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [952, 640], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [742, 600], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [482, 640], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [362, 670], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [582, 570], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "55ad83f838f7a833a1d182f3cc8556a4b8cdcb51d13e0303b8221e30c7f473bc"
+    },
+    "yard2-rgb": {
+      "points": [
+        [
+          212,
+          804
+        ],
+        [
+          76,
+          724
+        ],
+        [
+          162,
+          504
+        ],
+        [
+          452,
+          554
+        ],
+        [
+          582,
+          634
+        ],
+        [
+          762,
+          674
+        ],
+        [
+          792,
+          544
+        ],
+        [
+          482,
+          164
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [212, 804], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [76, 724], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [162, 504], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [452, 554], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [582, 634], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [762, 674], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [792, 544], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [482, 164], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "1e52205621eb0d324b5936e971cb46cb27fc355038ac48406ba6a042ee6dc380"
+    },
+    "yard9-quick": {
+      "points": [
+        [
+          508,
+          508
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [508, 508], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "1efafa98926f71144ffd7e9a400ecaddfe14cc3bca857f6f5c1e47ad656ebddd"
+    },
+    "yard4-srnet": {
+      "points": [
+        [
+          458,
+          184
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [458, 184], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "13bf47cf4fbda24f9d82983ed5090cef6d7813343538754b6db9254691749fbe"
+    },
+    "yard8-srnet": {
+      "points": [
+        [
+          686,
+          111
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [686, 111], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "c8a78265173b37db10e6413731e57db7b52356fc12b388d0c50ffc5df5a0d707"
+    },
+    "yard11-rgb": {
+      "points": [
+        [
+          500,
+          500
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [500, 500], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "b6e5bc43edfc5ff351e40a8a5e87ff91548f1cec3d88190da56e71d6b145af5d"
+    },
+    "yard6-quick": {
+      "points": [
+        [
+          196,
+          269
+        ],
+        [
+          396,
+          186
+        ],
+        [
+          626,
+          414
+        ],
+        [
+          846,
+          514
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [196, 269], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [396, 186], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [626, 414], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [846, 514], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "dbaf7a0a3bbb39f935bf7684d906cc0eb29e0d44d42e969d4388b69f3ace60db"
+    },
+    "yard7-srnet": {
+      "points": [
+        [
+          100,
+          253
+        ],
+        [
+          292,
+          222
+        ],
+        [
+          312,
+          392
+        ],
+        [
+          842,
+          522
+        ],
+        [
+          758,
+          653
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [100, 253], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [292, 222], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [312, 392], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [842, 522], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [758, 653], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "0ff5f12617a1f09d6fb3b4c26f53f799a097798283731aa39d47c86c65da54dd"
+    },
+    "yard3-srnet": {
+      "points": [
+        [
+          168,
+          883
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [168, 883], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "db584a2c38ede6f0f70538f0adc44531b50c303212299e5e2089f5383e46392f"
+    },
+    "yard10-rgb": {
+      "points": null,
+      "answer": "There are no objects belonging to the provided categories: brick kiln.",
+      "sha256": "26d55e9dc12ffab1d236622156c59de7383117e31ed20ec65be10bd6c463f974"
+    },
+    "yard8-quick": {
+      "points": [
+        [
+          742,
+          400
+        ],
+        [
+          878,
+          531
+        ],
+        [
+          546,
+          471
+        ],
+        [
+          686,
+          112
+        ],
+        [
+          474,
+          88
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [742, 400], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [878, 531], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [546, 471], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [686, 112], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [474, 88], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "5cf4aee6de839309057aaa69b34a854ed4afc779c06bbf494b6c9dc6e8a22c46"
+    },
+    "yard3-rgb": {
+      "points": [
+        [
+          396,
+          346
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [396, 346], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "582b5f8b90a96c157372558290ce62d30ace7ca63875fb3cb2757bb8f3e70444"
+    },
+    "yard10-quick": {
+      "points": [
+        [
+          486,
+          822
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [486, 822], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "222ac2db0c688f61212f72f5d242acb2a679ea436c0d296504beae3456112023"
+    },
+    "yard6-rgb": {
+      "points": [
+        [
+          200,
+          263
+        ],
+        [
+          391,
+          184
+        ],
+        [
+          630,
+          411
+        ],
+        [
+          848,
+          504
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [200, 263], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [391, 184], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [630, 411], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [848, 504], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "a0082ea4f0028da11a72aa3155fff1a537cf8fc3f51635889f68393b17e81b7c"
+    },
+    "yard9-srnet": {
+      "points": [
+        [
+          750,
+          822
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [750, 822], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "dd349d6547f96f64624feabb287a45ba846da35e81da0c7e27e961fa932d70de"
+    },
+    "yard1-quick": {
+      "points": [
+        [
+          706,
+          500
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [706, 500], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "4610403d92dd408aa2866310366b94889bb110d7f54d622bfcf3d14b71666693"
+    },
+    "yard3-quick": {
+      "points": [
+        [
+          161,
+          883
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [161, 883], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "b2451d2696cd4a1b43b6b936ca072aad8e0297080cf42d2955623fdf7d746408"
+    },
+    "yard4-quick": {
+      "points": [
+        [
+          608,
+          240
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [608, 240], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "af4899b429fd48c3c42bf7524d2a0bbffe3234d6496d188db53d14cc4c044916"
+    },
+    "yard1-rgb": {
+      "points": [
+        [
+          497,
+          820
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [497, 820], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "f8716ee99715cc010ab9a87e76d80735d73771887120016e9bb7410b540d3367"
+    },
+    "yard9-rgb": {
+      "points": [
+        [
+          750,
+          800
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [750, 800], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "9776a08264a14b41c6c1c75130b2c9b2e9417ebb5882641805b4b15cbb2bff9d"
+    },
+    "yard5-rgb": {
+      "points": [
+        [
+          500,
+          640
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [500, 640], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "50c55612efa4ab60c88b6ec7feeecd98f33dc0b2a39dd0197b12cefdb21f7cc7"
+    },
+    "yard6-srnet": {
+      "points": [
+        [
+          206,
+          270
+        ],
+        [
+          394,
+          188
+        ],
+        [
+          634,
+          414
+        ],
+        [
+          848,
+          514
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [206, 270], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [394, 188], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [634, 414], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [848, 514], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "8ef78d0f7ec897ec4e34ff8b9b16368ffbe3f10e3623c70414d16da7c1f00b51"
+    },
+    "yard7-quick": {
+      "points": [
+        [
+          102,
+          250
+        ],
+        [
+          281,
+          210
+        ],
+        [
+          281,
+          380
+        ],
+        [
+          842,
+          500
+        ],
+        [
+          762,
+          630
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [102, 250], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [281, 210], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [281, 380], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [842, 500], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [762, 630], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "0f4da387aa476a0d8fe22d810f62bcd85058ca4589ab48715fa88b9886c98f79"
+    },
+    "yard11-quick": {
+      "points": [
+        [
+          893,
+          492
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [893, 492], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "cec9d5688fbcde954507ec786aa79b49c131ba10e42a9fde9f65adfdd665a7e9"
+    },
+    "yard11-srnet": {
+      "points": [
+        [
+          896,
+          492
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [896, 492], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "220359ad53247bb1244adce12d089225a7ee52f1c26c2f3c0517c0817219d530"
+    },
+    "yard10-srnet": {
+      "points": [
+        [
+          786,
+          600
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [786, 600], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "8303fe8238d2bacbcac58cad419f886067d616fac752a7dcd9e2736bde61f8d8"
+    },
+    "yard0-srnet": {
+      "points": null,
+      "answer": "```json\n[\n\t{\"point_2d\": [956, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [856, 825], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [542, 882], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [372, 942], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [256, 952], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [106, 962], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [50, 772], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [192, 722], \"label\": \"brick kiln\"},\n\t{\"pointd\": [372, 672], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [482, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [592, 572], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [736, 592], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [826, 612], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [886, 482], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "7700a1f21a27c4719d83e7d43b3d28dd8ec3bfa522d43319937058e73827fb4c"
+    },
+    "yard1-srnet": {
+      "points": [
+        [
+          706,
+          500
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [706, 500], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "0f8684cf46d5e11ccbc8b39a576b93dd6db0dd753a43c813e43b1931066b1d31"
+    },
+    "yard2-srnet": {
+      "points": [
+        [
+          508,
+          156
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [508, 156], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "264c359eea134a9cde0ff7cf488db1b498ee9b3040baa6c1dab5bac0f8db1df2"
+    },
+    "yard4-rgb": {
+      "points": [
+        [
+          384,
+          660
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [384, 660], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "7cfaa9675a7b5d8ef3ca8cd3538a7c239ad262ba98bf1ea357ac5bc43b546e75"
+    },
+    "yard5-srnet": {
+      "points": [
+        [
+          521,
+          400
+        ],
+        [
+          742,
+          476
+        ],
+        [
+          911,
+          584
+        ],
+        [
+          936,
+          738
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [521, 400], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [742, 476], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [911, 584], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [936, 738], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "94655c469dbecddfb85d2f8b23a53bef8d53a8113cb34c0f670302fa31436cd7"
+    },
+    "yard0-quick": {
+      "points": [
+        [
+          626,
+          563
+        ],
+        [
+          758,
+          563
+        ],
+        [
+          878,
+          563
+        ],
+        [
+          972,
+          642
+        ],
+        [
+          826,
+          642
+        ],
+        [
+          642,
+          642
+        ],
+        [
+          480,
+          642
+        ],
+        [
+          358,
+          642
+        ],
+        [
+          226,
+          642
+        ],
+        [
+          62,
+          763
+        ],
+        [
+          226,
+          763
+        ],
+        [
+          358,
+          763
+        ],
+        [
+          480,
+          763
+        ],
+        [
+          626,
+          763
+        ],
+        [
+          758,
+          763
+        ],
+        [
+          878,
+          763
+        ],
+        [
+          972,
+          842
+        ],
+        [
+          826,
+          842
+        ],
+        [
+          642,
+          842
+        ],
+        [
+          526,
+          842
+        ],
+        [
+          358,
+          842
+        ],
+        [
+          226,
+          842
+        ],
+        [
+          104,
+          842
+        ],
+        [
+          104,
+          963
+        ],
+        [
+          226,
+          963
+        ],
+        [
+          358,
+          963
+        ],
+        [
+          480,
+          963
+        ],
+        [
+          626,
+          963
+        ],
+        [
+          758,
+          963
+        ],
+        [
+          878,
+          963
+        ],
+        [
+          972,
+          963
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [626, 563], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [758, 563], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [878, 563], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [972, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [826, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [642, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [480, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [358, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [226, 642], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [62, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [226, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [358, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [480, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [626, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [758, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [878, 763], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [972, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [826, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [642, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [526, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [358, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [226, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [104, 842], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [104, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [226, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [358, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [480, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [626, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [758, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [878, 963], \"label\": \"brick kiln\"},\n\t{\"point_2d\": [972, 963], \"label\": \"brick kiln\"}\n]\n```",
+      "sha256": "1c441ee98798b06ffddf51b6262a0b7c5a8e08ff19cb904fe53ff68954f4c953"
     }
   }
 }

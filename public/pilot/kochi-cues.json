@@ -527,6 +527,594 @@
       ],
       "answer": "```json\n[\n\t{\"point_2d\": [192, 280], \"label\": \"white circular storage tank roof\"}\n]\n```",
       "sha256": "66c6439cd4c2b7240e6d2949833f9ee2ddbce48f34be27bd38afb7b50ab67d6d"
+    },
+    "mixed-quick": {
+      "points": [
+        [
+          192,
+          192
+        ],
+        [
+          442,
+          472
+        ],
+        [
+          632,
+          472
+        ],
+        [
+          882,
+          662
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [192, 192], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [442, 472], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [632, 472], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [882, 662], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "0bb1dabccf7bd0b1cd49eaada0af28e5366853f3a5f14d284eb38973463142c6"
+    },
+    "mixed-highres8rep": {
+      "points": [
+        [
+          222,
+          219
+        ],
+        [
+          492,
+          481
+        ],
+        [
+          692,
+          472
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [222, 219], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [492, 481], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [692, 472], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "d394d063728bca7f65368c2ce657f14f945e2bf926e1c16e5994e108eb156024"
+    },
+    "dense-satlas1": {
+      "points": [
+        [
+          342,
+          442
+        ],
+        [
+          355,
+          500
+        ],
+        [
+          381,
+          531
+        ],
+        [
+          466,
+          550
+        ],
+        [
+          566,
+          642
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [342, 442], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [355, 500], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [381, 531], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [466, 550], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [566, 642], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "6d9b7385ab331b3b8b2a95cb43092ccdf559c24af76e421bb3ce9ead4c52f01e"
+    },
+    "dense-l1ccubic": {
+      "points": [
+        [
+          626,
+          640
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [626, 640], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "dd797e8ece9a249f1be959eccb22c6d817b9d1163ef0d39fc7c7eb404aebe2a6"
+    },
+    "empty-satlas1": {
+      "points": [
+        [
+          46,
+          111
+        ],
+        [
+          23,
+          142
+        ],
+        [
+          23,
+          172
+        ],
+        [
+          23,
+          202
+        ],
+        [
+          23,
+          232
+        ],
+        [
+          23,
+          262
+        ],
+        [
+          23,
+          292
+        ],
+        [
+          23,
+          322
+        ],
+        [
+          23,
+          352
+        ],
+        [
+          23,
+          382
+        ],
+        [
+          23,
+          412
+        ],
+        [
+          23,
+          442
+        ],
+        [
+          23,
+          472
+        ],
+        [
+          23,
+          502
+        ],
+        [
+          23,
+          532
+        ],
+        [
+          23,
+          562
+        ],
+        [
+          23,
+          592
+        ],
+        [
+          23,
+          622
+        ],
+        [
+          23,
+          652
+        ],
+        [
+          23,
+          682
+        ],
+        [
+          23,
+          712
+        ],
+        [
+          23,
+          742
+        ],
+        [
+          23,
+          772
+        ],
+        [
+          23,
+          802
+        ],
+        [
+          23,
+          832
+        ],
+        [
+          23,
+          862
+        ],
+        [
+          23,
+          892
+        ],
+        [
+          23,
+          922
+        ],
+        [
+          23,
+          952
+        ],
+        [
+          23,
+          982
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [46, 111], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 142], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 172], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 202], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 232], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 262], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 292], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 322], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 352], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 382], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 412], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 442], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 472], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 502], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 532], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 562], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 592], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 622], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 652], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 682], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 712], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 742], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 772], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 802], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 832], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 862], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 892], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 922], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 952], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [23, 982], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "8cb9ed9b54fb4f27439caea3642e8a658a21ec8e0cad118be638d084cce5056a"
+    },
+    "mixed-satlas4": {
+      "points": [
+        [
+          212,
+          212
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [212, 212], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "88c0fd39782fc774a4b549ed5f49df9b2fdec4216b4e3256d5cd18f0bc96ee49"
+    },
+    "dense-srnet": {
+      "points": [
+        [
+          636,
+          611
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [636, 611], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "6ae8b083e5a311dd9f9dbbf279abeb0b7d55b2721f31cb340cf99832304dcb06"
+    },
+    "mixed-satlas8rep": {
+      "points": [
+        [
+          212,
+          240
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [212, 240], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "04799fc29f61b7928496831eb339ded18276f760fe14fa89439cddcda6f8cc4f"
+    },
+    "mixed-l1ccubic": {
+      "points": [
+        [
+          212,
+          212
+        ],
+        [
+          432,
+          472
+        ],
+        [
+          632,
+          482
+        ],
+        [
+          892,
+          652
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [212, 212], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [432, 472], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [632, 482], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [892, 652], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "6f743421e69ee4c62cbfaea866ead1ecec6bee02a53e3780ed7ac3d491840822"
+    },
+    "dense-satlas4": {
+      "points": [
+        [
+          461,
+          581
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [461, 581], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "8b9bf0fef173b83beb89037354cfd03cd20fcab085106fc4f2117f08e96591c6"
+    },
+    "dense-l1c": {
+      "points": [
+        [
+          508,
+          650
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [508, 650], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "2881378b9543e47ac7cd25988bfa0f49db00da4a6aaa827fabaaa7f064496e53"
+    },
+    "empty-l1ccubic": {
+      "points": [
+        [
+          102,
+          153
+        ],
+        [
+          166,
+          166
+        ],
+        [
+          230,
+          176
+        ],
+        [
+          292,
+          186
+        ],
+        [
+          355,
+          196
+        ],
+        [
+          418,
+          206
+        ],
+        [
+          481,
+          216
+        ],
+        [
+          544,
+          226
+        ],
+        [
+          607,
+          236
+        ],
+        [
+          670,
+          246
+        ],
+        [
+          733,
+          256
+        ],
+        [
+          796,
+          266
+        ],
+        [
+          859,
+          276
+        ],
+        [
+          922,
+          286
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [102, 153], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [166, 166], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [230, 176], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [292, 186], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [355, 196], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [418, 206], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [481, 216], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [544, 226], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [607, 236], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [670, 246], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [733, 256], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [796, 266], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [859, 276], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [922, 286], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "e376b443910c1d73029014e74da7c082307f8589f41aa6d115f4c7277b153160"
+    },
+    "empty-highres8": {
+      "points": [
+        [
+          731,
+          911
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [731, 911], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "7fc05cac1881ea803ed5cd393a64b10b48361f6b8f2efa102cdf4281d6a991ef"
+    },
+    "mixed-highres8": {
+      "points": [
+        [
+          230,
+          226
+        ],
+        [
+          480,
+          476
+        ],
+        [
+          680,
+          476
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [230, 226], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [480, 476], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [680, 476], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "ffcc5e869e12be1dd5514590936bab1fd4e4795134e41974fe96a79f12145f22"
+    },
+    "mixed-srnet": {
+      "points": [
+        [
+          200,
+          200
+        ],
+        [
+          440,
+          460
+        ],
+        [
+          610,
+          480
+        ],
+        [
+          860,
+          660
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [200, 200], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [440, 460], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [610, 480], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [860, 660], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "347432a08c7dd53937cc0d2db7e5db07d6e0e3f694a5adafbae8391cd0838cda"
+    },
+    "mixed-satlas8": {
+      "points": [
+        [
+          212,
+          229
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [212, 229], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "359033dafa60bad8548f1cd9dfe7c5a6e2ddc9b25448e42bfea1cd6148ca62a7"
+    },
+    "mixed-satlas1": {
+      "points": [
+        [
+          212,
+          212
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [212, 212], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "745f5fa136c65e80c50bbfe90eb6d0b0eea67ec1f7bcdacbb73f3b7b07694688"
+    },
+    "mixed-l1c": {
+      "points": [
+        [
+          184,
+          184
+        ],
+        [
+          667,
+          492
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [184, 184], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [667, 492], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "588c2b6c1565ef2edb6048f7ade714ef875abd8352abda941165514267249d4c"
+    },
+    "empty-quick": {
+      "points": [
+        [
+          176,
+          304
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [176, 304], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "8cb04473266228e157e96d213c82828a06605eb4e6ced5981367b57975fddd08"
+    },
+    "empty-satlas4": {
+      "points": [
+        [
+          192,
+          31
+        ],
+        [
+          375,
+          101
+        ],
+        [
+          519,
+          171
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [192, 31], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [375, 101], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [519, 171], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "530c171564b425a23d0652d60f05209db84966b318e42c9a4a19a7528ffb4680"
+    },
+    "empty-highres8rep": {
+      "points": [
+        [
+          721,
+          907
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [721, 907], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "a71fc064836e08a6b727de0026b6e2a4e5954df8d8e8faf6b2aeed26c174dadf"
+    },
+    "dense-satlas8": {
+      "points": [
+        [
+          412,
+          461
+        ],
+        [
+          448,
+          421
+        ],
+        [
+          488,
+          381
+        ],
+        [
+          528,
+          341
+        ],
+        [
+          568,
+          301
+        ],
+        [
+          608,
+          261
+        ],
+        [
+          648,
+          221
+        ],
+        [
+          688,
+          181
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [412, 461], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [448, 421], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [488, 381], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [528, 341], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [568, 301], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [608, 261], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [648, 221], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [688, 181], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "d214650f34de524f82c93bf46b77676e6a79683f92da13317f25f7e9da38dfaa"
+    },
+    "empty-srnet": {
+      "points": [
+        [
+          182,
+          307
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [182, 307], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "46ab4f45929c98d9a7f0484db19c8ad94bf812cd9acf90837537de8d9cdcc977"
+    },
+    "empty-satlas8rep": {
+      "points": [
+        [
+          156,
+          101
+        ],
+        [
+          362,
+          121
+        ],
+        [
+          524,
+          131
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [156, 101], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [362, 121], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [524, 131], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "df8070f32d91694bb561c67a723a72be73bcf8be60f4438b691d09ce5812b619"
+    },
+    "dense-highres8rep": {
+      "points": [
+        [
+          166,
+          101
+        ],
+        [
+          116,
+          642
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [166, 101], \"label\": \"white circular storage tank roof\"},\n\t{\"point_2d\": [116, 642], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "7f893d8e96194bbe1f62ef84438638178c3e16261472b2f63407ecd364315379"
+    },
+    "empty-l1c": {
+      "points": [
+        [
+          500,
+          450
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [500, 450], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "4c73b6b7350bc12c0742803cd776e0cd3bd338e84e79ee8ad8cc5215cc274556"
+    },
+    "dense-quick": {
+      "points": [
+        [
+          176,
+          616
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [176, 616], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "47d19b7d6c9aeb1cb766bfad2ea72bc8f814a39299669512ed24f60c0ecec56e"
+    },
+    "dense-satlas8rep": {
+      "points": [
+        [
+          865,
+          111
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [865, 111], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "b8f53c7bb0d460dbbe7c0f6f8f64932053da0e26b2eca619b4c0a0460767d61d"
+    },
+    "empty-satlas8": {
+      "points": [
+        [
+          408,
+          100
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [408, 100], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "2be8f11df1a073a5107ca4e2d5183836e9d0354c2798680176f75d205062a222"
+    },
+    "dense-highres8": {
+      "points": [
+        [
+          222,
+          642
+        ]
+      ],
+      "answer": "```json\n[\n\t{\"point_2d\": [222, 642], \"label\": \"white circular storage tank roof\"}\n]\n```",
+      "sha256": "fc8a6fb5c2da9f45173381165238e2f3e4a875ac2bdfb41fe87047bbff95775a"
     }
   }
 }

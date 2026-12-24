@@ -1,6 +1,6 @@
 // Node-only analysis. Use the app's own one-to-one matching rule.
 import { readFileSync } from 'node:fs'
-import { matchCenters, limits, methods } from '../src/pointScore.js'
+import { matchCenters, limits, methods, methodKeys } from '../src/pointScore.js'
 const load = (id) =>
   JSON.parse(readFileSync(new URL('../public/pilot/' + id + '.json', import.meta.url)))
 const csv = (row) =>
@@ -19,20 +19,14 @@ csv([
   'x_1000',
   'y_1000',
   'complete_site',
-  'native',
-  'reference',
-  'bicubic',
-  'opensr',
-  'sen2sr',
-  'plus',
-  'rgb',
+  ...Object.keys(methods),
   'bicubic_vs_learned',
   'open_label',
 ])
 for (const split of ['kochi', 'kilns']) {
   const tank = split === 'kochi'
   const scenes = load(split)
-  const inputs = tank ? Object.keys(methods) : ['native', 'bicubic', 'plus']
+  const inputs = methodKeys[scenes[0].target]
   const variants = all ? (tank ? ['qwen', 'cues', 'flash'] : ['qwen', 'cues']) : ['qwen']
   for (const variant of variants) {
     const { runs, model } = load(split + '-' + variant)
