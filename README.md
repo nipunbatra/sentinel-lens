@@ -97,6 +97,17 @@ npm run dev
 
 For the production build, run `npm run build` and then `npm run preview`. Use localhost or HTTPS for WebGPU. Serve the contents of `dist/` including `.nojekyll` at the root of the Pages branch. The relative asset URLs also work under a project subpath.
 
+### Linked presentation
+
+Open [Where did the tanks go?](https://nipunbatra.github.io/sentinel-lens/talk/) and use the arrow keys to move between slides. The [final slide](https://nipunbatra.github.io/sentinel-lens/talk/#20) links to the 14 archived scenes. The [editable Marp source](public/talk/deck.md) references 44 screenshots captured from the app. It uses local Geist fonts. Rebuild from the repository root with Node and a supported Chromium installation.
+
+```sh
+npx --yes @marp-team/marp-cli@4.5.1 public/talk/deck.md --html --allow-local-files -o public/talk/index.html
+npx --yes @marp-team/marp-cli@4.5.1 public/talk/deck.md --html --allow-local-files --pdf -o Sentinel-Lens.pdf
+```
+
+See [STUDY.md](STUDY.md) for the scene sources, model licences, noncommercial kiln terms and methods. The linked presentation uses comparison screenshots and the papers’ reported results in separate sections.
+
 ### Optional reproduction
 
 Run `node pipeline/restore.mjs` from the repository root to restore missing pinned Sentinel binaries from the exact STAC items. For re-exporting the models or restoring missing reference views, use Python 3.12 and an isolated environment.
@@ -113,7 +124,7 @@ The exporter checks source hashes and compares each converted fixed-size graph t
 
 ## Data and credits
 
-- Contains modified Copernicus Sentinel data (2018, 2026 and the acquisition years shown for live reads). [Sentinel-2 Cloud-Optimized GeoTIFFs on AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/) were accessed on 24 December 2026 through Element 84 Earth Search for the packaged samples.
+- Contains modified Copernicus Sentinel data (2017, 2018, 2023, 2024, 2026 and the acquisition years shown for live reads). [Sentinel-2 Cloud-Optimized GeoTIFFs on AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/) were accessed on 24 December 2026 through Element 84 Earth Search for the packaged samples.
 - © DigitalGlobe Open Data / Open Imagery Network contributors, via [OpenAerialMap](https://openaerialmap.org/). [Kochi source](https://oin-hotosm-temp.s3.amazonaws.com/5b77874a617525f2885dac82/0/5b77874a617525196c5dac83_meta.json) and [Kuttanad source](https://oin-hotosm-temp.s3.amazonaws.com/5b777b2f61752568525dac7e/0/5b777b2f617525e29a5dac7f_meta.json) are listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 1 February 2018 imagery was cropped, reprojected from its approximately 0.5 m source to 1 m pixels and compressed.
 - Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) for deployments. [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) uses [GeoNames](https://www.geonames.org/). This research demo uses the free non-commercial service.
 - [QuickSRNet Small ×4](https://github.com/quic/aimet-model-zoo/blob/1bd2bf5b17cdda9251437c444009b29e1a25054b/aimet_zoo_torch/quicksrnet/model/model_cards/quicksrnet_small_4x_w8a8.json) by Qualcomm Innovation Center, pre-optimization float weights converted to ONNX. [BSD-3-Clause notice](public/models/QuickSRNet-LICENSE.txt).
