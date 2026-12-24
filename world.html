@@ -14,6 +14,9 @@
         display: block;
         width: 100vw;
         height: 100dvh;
+        /* Keep the map center at the center of a small comparison pane. */
+        min-width: 0;
+        min-height: 0;
       }
     </style>
   </head>
@@ -23,6 +26,7 @@
       const map = document.createElement('arcgis-embedded-map')
       map.setAttribute('item-id', 'bc5d31b3d98340b29ef1402592cdb8df')
       map.setAttribute('theme', 'dark')
+      map.setAttribute('fullscreen-disabled', '')
       addEventListener('message', (event) => {
         if (event.source !== parent || event.data?.type !== 'view') return
         const { lon, lat, z } = event.data
