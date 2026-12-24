@@ -1351,3 +1351,26 @@ button.outline:not(:focus-visible) {
     display: none;
   }
 }
+.model-pick:has(option[value='plus']:checked) span {
+  display: none;
+}
+.model-pick:has(option[value='plus']:checked) b {
+  margin-right: auto;
+}
+.meta {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.imagery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .meta .imagery-actions {
+    gap: 8px 16px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}

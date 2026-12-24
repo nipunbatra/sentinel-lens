@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Esri World Imagery</title>
+    <style>
+      body {
+        margin: 0;
+        background: #1a201e;
+        color: #fff;
+        font: 14px system-ui;
+      }
+      arcgis-embedded-map {
+        display: block;
+        width: 100vw;
+        height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // An isolated public Web Map. No imagery, credentials or app state cross this boundary.
+      const map = document.createElement('arcgis-embedded-map')
+      map.setAttribute('item-id', 'bc5d31b3d98340b29ef1402592cdb8df')
+      map.setAttribute('theme', 'dark')
+      addEventListener('message', (event) => {
+        if (event.source !== parent || event.data?.type !== 'view') return
+        const { lon, lat, z } = event.data
+        if (![lon, lat, z].every(Number.isFinite)) return
+        map.setAttribute('center', lon + ',' + lat)
+        // ArcGIS Web Mercator maps snap outward to the next supported scale.
+        map.setAttribute('scale', String((591657527.59 / 2 ** z) * 0.995))
+        if (!map.isConnected) document.body.append(map)
+      })
+      const script = document.createElement('script')
+      script.type = 'module'
+      script.src = 'https://js.arcgis.com/5.1/embeddable-components/'
+      script.onerror = () => parent.postMessage('map-error', '*')
+      document.head.append(script)
+      parent.postMessage('map-ready', '*')
+    </script>
+  </body>
+</html>

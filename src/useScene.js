@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { catalog, load, withNir } from './imagery'
-import { original } from './pixels'
+import { original, usesNir } from './pixels'
 
 export function useScene(site, guided) {
   const [frame, setFrame] = useState(null)
@@ -164,11 +164,11 @@ export function usePrediction(site, frame, model, retry) {
     }
     worker.onerror = fail
     worker.onmessage = ({ data }) => {
+      if (data.id !== id) return
       if (data.stage) {
         set({ key, stage: data.stage })
         return
       }
-      if (data.id !== id) return
       if (data.error) {
         console.warn('Inference:', data.error)
         fail()
@@ -182,7 +182,7 @@ export function usePrediction(site, frame, model, retry) {
     const controller = new AbortController()
     async function submit() {
       let cube = frame.cube
-      if (model === 'sen2sr' && frame.live) {
+      if (usesNir(model) && frame.live) {
         set({ key, stage: 'Reading near-infrared' })
         try {
           cube = await withNir(

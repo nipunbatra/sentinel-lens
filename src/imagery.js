@@ -88,9 +88,11 @@ async function reflectance(site, a, signal) {
 }
 export async function withNir(site, frame, signal) {
   if (frame.cube.length === 4 * N) return frame.cube
+  if (frame.rgbn) return frame.rgbn
   const cube = new Uint16Array(4 * N)
   cube.set(frame.cube)
   cube.set(await reflectance(site, frame.assets.nir, signal), 3 * N)
+  frame.rgbn = cube
   return cube
 }
 async function remote(site, d, signal, auto, status) {

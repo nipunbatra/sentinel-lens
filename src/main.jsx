@@ -31,6 +31,7 @@ import ModelPicker, { names } from './ModelPicker'
 import { makePatch, parsePoint, coordinates } from './geo'
 import './style.css'
 
+const Imagery = React.lazy(() => import('./CompareImagery'))
 const PatchMap = React.lazy(() => import('./PatchMap'))
 const params = new URLSearchParams(location.search)
 const center = parsePoint([params.get('lat'), params.get('lon')].join(','))
@@ -156,13 +157,24 @@ function Method({ close }) {
         >
           SRNet
         </a>
-        . All three are general-image models. QuickSRNet has the smallest download. SRNet predicts a
-        correction to bicubic interpolation. Each can invent texture.{' '}
+        . Real-ESRGAN x4+ is a larger RGB alternative. All four are general-image models. QuickSRNet has
+        the smallest download. SRNet predicts a correction to bicubic interpolation. Each can invent
+        texture.{' '}
         <a href="https://github.com/ESAOpenSR/SEN2SR" target="_blank" rel="noreferrer">
           SEN2SR Lite
         </a>{' '}
         uses red, green, blue and near-infrared reflectance with a spatial approximation of its frequency
-        constraint. Bicubic interpolation provides a non-neural baseline.
+        constraint.{' '}
+        <a
+          href="https://huggingface.co/simon-donike/SR-GAN/tree/main/models/sen2-sr/v1"
+          target="_blank"
+          rel="noreferrer"
+        >
+          OpenSR GAN
+        </a>{' '}
+        uses the same four bands and matches each output block’s mean to the source reflectance. Both
+        GANs with 34 MB downloads benefit from WebGPU. They can take over a minute on CPU. Bicubic is a
+        non-neural baseline.
       </p>
       <p>
         Model files are downloaded on first use. Inference runs in a browser worker using WebGPU or
@@ -175,6 +187,12 @@ function Method({ close }) {
         date. Use the top-right menu to change the main model. Drag the divider, blend the two layers or
         show absolute RGB differences at 6× brightness. Zoom in, then drag to pan. A difference can be a
         registration shift, a change over time or a model artifact.
+      </p>
+      <p>
+        Choose High-res imagery for a map comparison. Esri World Imagery displays a publicly shared map.
+        OpenAerialMap offers open XYZ tiles with uneven coverage. You can also supply an authorized XYZ
+        service. Each mosaic can combine satellite and aerial images taken on different dates. These
+        views are for visual inspection only. They are excluded from model inputs and PNG exports.
       </p>
       <p>
         Kochi and Kuttanad include{' '}
@@ -423,6 +441,17 @@ function Workbench({
       preset && new URLSearchParams(location.search).has('example') && examples[site.id]?.id === preset,
     ),
   )
+  const [imagery, showImagery] = useState(() => {
+    const key = new URLSearchParams(location.search).get('imagery')
+    return ['world', 'open'].includes(key) ? key : ''
+  })
+  function openImagery(key) {
+    const url = new URL(location.href)
+    if (key && key !== 'xyz') url.searchParams.set('imagery', key)
+    else url.searchParams.delete('imagery')
+    history.replaceState(null, '', url)
+    showImagery(key)
+  }
   const [focus, setFocus] = useState(guided ? examples[site.id] : null)
   const { frame, dates, pending, message, select, refresh } = useScene(site, guided)
   const [mode, setMode] = useState('split')
@@ -535,6 +564,7 @@ function Workbench({
               comparison,
               left,
               setAgainst,
+              openImagery,
               setModel,
             }}
             onRetry={() => restart((n) => n + 1)}
@@ -563,18 +593,24 @@ function Workbench({
               </>
             )}
           </div>
-          {site.custom && frame && (
-            <button className="reference" onClick={openMap}>
-              <MapTrifold size={17} />
-              Change patch
-            </button>
-          )}
-          {hasReference(site) && (
-            <button className="reference" aria-pressed={reference} onClick={toggle}>
+          <div className="imagery-actions">
+            <button className="reference" onClick={() => openImagery('world')}>
               <ImageSquare size={17} />
-              {reference ? 'Back to Sentinel-2' : 'Compare 2018 reference'}
+              High-res imagery
             </button>
-          )}
+            {site.custom && frame && (
+              <button className="reference" onClick={openMap}>
+                <MapTrifold size={17} />
+                Change patch
+              </button>
+            )}
+            {hasReference(site) && (
+              <button className="reference" aria-pressed={reference} onClick={toggle}>
+                <ImageSquare size={17} />
+                {reference ? 'Back to Sentinel-2' : 'Compare 2018 reference'}
+              </button>
+            )}
+          </div>
         </div>
         {((message && frame) || reference || frame?.cloud > 2) && (
           <p className="notice" role="status">
@@ -644,6 +680,23 @@ function Workbench({
           The 2.5 m grid shows estimated detail. Verify objects against independent imagery.
         </p>
       </aside>
+      {imagery && (
+        <React.Suspense
+          fallback={
+            <div className="map-wait" role="status">
+              Opening comparison…
+            </div>
+          }
+        >
+          <Imagery
+            {...{ site, frame, model, setModel, prediction, pending }}
+            source={imagery}
+            change={openImagery}
+            close={() => openImagery('')}
+            retry={() => restart((n) => n + 1)}
+          />
+        </React.Suspense>
+      )}
       {point && (
         <Observations
           {...{ site, model, reference, notes, update }}
@@ -701,7 +754,8 @@ function App({ sites }) {
   function choose(next, selected = model) {
     const url = new URL(location.href)
     changeLeft('')
-    for (const key of ['map', 'example', 'lat', 'lon', 'against']) url.searchParams.delete(key)
+    for (const key of ['map', 'example', 'lat', 'lon', 'against', 'imagery'])
+      url.searchParams.delete(key)
     url.hash = next.custom ? '' : next.id
     if (next.custom) {
       url.searchParams.set('lat', next.lat)

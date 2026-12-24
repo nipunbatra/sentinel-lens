@@ -47,6 +47,7 @@ export default function Viewer({
   comparison,
   left,
   setAgainst,
+  openImagery,
   setModel,
   mode,
   prediction,
@@ -161,7 +162,7 @@ export default function Viewer({
     touches.current.delete(e.pointerId)
     drag.current = null
   }
-  const short = (id) => (id === 'quick' ? 'QuickSRNet' : names[id])
+  const short = (id) => (id === 'quick' ? 'QuickSRNet' : id === 'plus' ? 'ESRGAN x4+' : names[id])
   const label = comparison.pixels ? short(left) : 'Sentinel-2'
   return (
     <div
@@ -234,9 +235,18 @@ export default function Viewer({
               <select
                 aria-label="Compare against"
                 value={left}
-                onChange={(e) => setAgainst(e.target.value)}
+                onChange={(e) =>
+                  ['open', 'world', 'xyz'].includes(e.target.value)
+                    ? openImagery(e.target.value)
+                    : setAgainst(e.target.value)
+                }
               >
                 <option value="">Sentinel-2 · 10 m</option>
+                <optgroup label="Independent imagery">
+                  <option value="world">World Imagery · Esri embed</option>
+                  <option value="open">OpenAerialMap · XYZ</option>
+                  <option value="xyz">Custom XYZ…</option>
+                </optgroup>
                 <ModelOptions exclude={model} />
               </select>
             </span>

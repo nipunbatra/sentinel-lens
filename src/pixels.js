@@ -17,8 +17,10 @@ export function original(data) {
   }
   return rgba
 }
+export const usesNir = (model) => model === 'sen2sr' || model === 'opensr'
+export const isLarge = (model) => model === 'plus' || model === 'opensr'
 export function inputFor(data, model) {
-  if (model === 'sen2sr') {
+  if (usesNir(model)) {
     if (data.length !== 4 * N) throw Error('This model requires the near-infrared band.')
     return Float32Array.from(data, (x) => x / 10000)
   }
@@ -86,6 +88,20 @@ export function constrain(src, pred) {
   for (let j = 0; j < diff.length; j++) corr[j] += Math.max(0, pred[j])
   return corr
 }
+// With zero blur and unit relaxation, one update suffices to make
+// each predicted 4x4 block average to its measured low-res value.
+export function backProject(plane, pred) {
+  const corrected = new Float32Array(pred)
+  const w = W * S
+  for (let i = 0; i < N; i++) {
+    const start = (Math.floor(i / W) * w + (i % W)) * S
+    let sum = 0
+    for (let j = 0; j < S; j++) for (let k = 0; k < S; k++) sum += pred[start + j * w + k]
+    const delta = plane[i] - sum / (S * S)
+    for (let j = 0; j < S; j++) for (let k = 0; k < S; k++) corrected[start + j * w + k] += delta
+  }
+  return corrected
+}
 export function render(input, model, output) {
   const m = N * S * S,
     pixels = new Uint8ClampedArray(m * 4)
@@ -93,8 +109,14 @@ export function render(input, model, output) {
     const plane = input.subarray(c * N, (c + 1) * N),
       pred = output?.subarray(c * m, (c + 1) * m)
     const sr =
-      model === 'sen2sr' ? constrain(plane, pred) : model === 'bicubic' ? interpolate(plane) : pred
-    for (let j = 0; j < m; j++) pixels[4 * j + c] = model === 'sen2sr' ? display(sr[j]) : 255 * sr[j]
+      model === 'sen2sr'
+        ? constrain(plane, pred)
+        : model === 'opensr'
+          ? backProject(plane, pred)
+          : model === 'bicubic'
+            ? interpolate(plane)
+            : pred
+    for (let j = 0; j < m; j++) pixels[4 * j + c] = usesNir(model) ? display(sr[j]) : 255 * sr[j]
   }
   for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255
   return pixels

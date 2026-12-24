@@ -1,13 +1,17 @@
-import { W, H, S, inputFor, render } from './pixels'
+import { downloadGraph } from './weights.js'
+import { tiled, tileSize } from './tiles.js'
+import { W, H, S, usesNir, isLarge, inputFor, render } from './pixels'
 import gpuWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 import cpuWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 
 const sessions = new Map()
 let forceCPU = false,
   runtime
-const report = (stage) => postMessage({ stage })
+let jobId
+const report = (stage) => postMessage({ stage, id: jobId })
 
-async function asset(url) {
+let transfer
+async function asset(url, large = false) {
   // Cache by versioned URL. Private windows may disable the Cache API.
   let store
   try {
@@ -16,6 +20,17 @@ async function asset(url) {
     if (cached) return cached.arrayBuffer()
   } catch {
     store = null
+  }
+  if (large) {
+    transfer = new AbortController()
+    try {
+      const data = await downloadGraph(url, (p) => report('Model · ' + p + '%'), transfer.signal)
+      if (store) await store.put(url, new Response(data)).catch(() => {})
+      return data
+    } finally {
+      transfer.abort()
+      transfer = null
+    }
   }
   const res = await fetch(url)
   if (!res.ok) throw Error('Could not download the inference files.')
@@ -40,7 +55,16 @@ async function predict({ model, base, cpu }, input) {
     const { ort, gpu } = await backend(cpu || forceCPU)
     const id = model + (gpu ? 'gpu' : 'cpu')
     if (!sessions.has(id)) {
-      const weights = await asset(new URL('models/' + model + '.onnx?v=1', base).href)
+      if (isLarge(model)) {
+        report('Loading 34 MB')
+        for (const [key, session] of sessions) {
+          if (key.startsWith('opensr') || key.startsWith('plus')) {
+            await session.release()
+            sessions.delete(key)
+          }
+        }
+      }
+      const weights = await asset(new URL('models/' + model + '.onnx?v=1', base).href, isLarge(model))
       report('Preparing model')
       const session = await ort.InferenceSession.create(new Uint8Array(weights), {
         executionProviders: gpu ? ['webgpu', 'wasm'] : ['wasm'],
@@ -51,19 +75,35 @@ async function predict({ model, base, cpu }, input) {
     const provider = gpu ? 'WebGPU' : 'WASM'
     report('Running on ' + provider)
     const start = performance.now()
-    const channels = model === 'sen2sr' ? 4 : 3
-    const image = new ort.Tensor('float32', input, [1, channels, H, W])
+    const channels = usesNir(model) ? 4 : 3
     const session = sessions.get(id)
-    const output = await session.run({ [session.inputNames[0]]: image })
-    const sr = output[session.outputNames[0]]
-    if (sr.dims.join() !== [1, channels, H * S, W * S].join()) throw Error('Unexpected model output')
-    const pixels = render(input, model, sr.data)
-    image.dispose()
-    sr.dispose()
+    async function run(data, w, h) {
+      const image = new ort.Tensor('float32', data, [1, channels, h, w])
+      let sr
+      try {
+        const output = await session.run({ [session.inputNames[0]]: image })
+        sr = output[session.outputNames[0]]
+        if (sr.dims.join() !== [1, channels, h * S, w * S].join()) throw Error('Unexpected model output')
+        return sr.data.slice()
+      } finally {
+        image.dispose()
+        sr?.dispose()
+      }
+    }
+    const result = isLarge(model)
+      ? await tiled(input, channels, async (tile, step) => {
+          if (queued) throw Error('Superseded')
+          report(provider + ' · tile ' + step + '/6')
+          const part = await run(tile, tileSize, tileSize)
+          await new Promise((resolve) => setTimeout(resolve, 0))
+          return part
+        })
+      : await run(input, W, H)
+    const pixels = render(input, model, result)
     if (!pixels.some((v, i) => i % 4 !== 3 && v > 0)) throw Error('Invalid output')
     return { pixels, provider, ms: Math.round(performance.now() - start) }
   } catch (e) {
-    if (!(cpu || forceCPU)) {
+    if (!queued && !(cpu || forceCPU)) {
       forceCPU = true
       report('Switching to WASM')
       return predict({ model, base, cpu: true }, input)
@@ -75,10 +115,12 @@ let queued,
   busy = false
 onmessage = async ({ data }) => {
   queued = data
+  transfer?.abort()
   if (busy) return
   busy = true
   while (queued) {
     const job = queued
+    jobId = job.id
     queued = null
     try {
       const input = inputFor(job.cube, job.model)
